@@ -47,6 +47,8 @@ Some diffs need a specialist approval in addition to the stack reviewer. If the 
 | User-facing UI (screens, components, copy, layout) | **UX reviewer** | `ux-review-heuristics` |
 | Auth, authz, payments, PII, or any external/inbound surface | **security reviewer** | `security-review-checklist` |
 | DB schema, migrations, indexes | **database reviewer** | `db-migration-review` |
+| Hot paths, or the issue carries the `performance` label (lists/rendering, bundle-affecting deps, queries, high-traffic endpoints) | **performance reviewer** (web / mobile / backend, matching the surface) | `frontend-performance` / `backend-performance` |
+| Public web surfaces (routing, metadata, rendering strategy, Shopify themes) | **seo-specialist** | `seo-standards` |
 
 For stack-specific line review, apply `code-review-frontend` or `code-review-backend` per the stack routing labels.
 

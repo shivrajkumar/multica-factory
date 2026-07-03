@@ -12,7 +12,7 @@ Backlog
   → Ready for Development
   → In Development            (developer agents: code, tests, PR)
   → In Review                 (pr-reviewer-* + ux-design-reviewer + security-reviewer as applicable)
-  → In QA                     (qa-engineer / test-automation-engineer: verify acceptance criteria)
+  → In QA                     (qa-engineer-web/-mobile/-api + test-automation-engineer: verify acceptance criteria)
   → Done
 
 Blocked — reachable from any stage; requires a comment stating what is needed and from whom.
@@ -38,12 +38,15 @@ A human owner/admin reviews the ADR, then either comments `APPROVED` + adds `adr
 The developer agent matching the stack picks up the issue, implements on a feature branch, writes tests, opens a PR linked to the issue, and moves it to `In Review`. Developers refuse issues that lack `adr-approved`/`no-adr-needed` — that's a gate violation.
 
 ### 5. Review
-The matching **pr-reviewer-\*** reviews the PR. **ux-design-reviewer** joins for user-facing UI changes; **security-reviewer** joins for auth, payments, data handling, or new external surfaces; **pr-reviewer-database** joins for schema/migration changes. Reviewers request changes via PR comments; the developer iterates. When approvals are in, the issue moves to `In QA`.
+The matching **pr-reviewer-\*** reviews the PR. **ux-design-reviewer** joins for user-facing UI changes; **security-reviewer** joins for auth, payments, data handling, or new external surfaces; **pr-reviewer-database** joins for schema/migration changes; the matching **performance-reviewer-\*** (web / mobile / backend) joins for issues labeled `performance` or diffs touching hot paths (lists/rendering, bundle-affecting dependencies, queries, high-traffic endpoints); **seo-specialist** joins for changes affecting public web surfaces (routing, metadata, rendering strategy, Shopify themes). Reviewers request changes via PR comments; the developer iterates. When approvals are in, the issue moves to `In QA`.
 
 ### 6. QA
-**qa-engineer** tests against the PRD's acceptance criteria (functional, edge cases, regressions); **test-automation-engineer** adds/updates automated coverage. Bugs found are filed as linked issues with the `bug` label. When criteria pass, the issue moves to `Done`.
+The QA engineer matching the surface — **qa-engineer-web** (React/Next.js/Shopify), **qa-engineer-mobile** (React Native), or **qa-engineer-api** (backend-only changes) — tests against the PRD's acceptance criteria (functional, edge cases, regressions); **test-automation-engineer** adds/updates automated coverage. Bugs found are filed as linked issues with the `bug` label and routed by **bug-triager** (dedupe, severity, stack routing). When criteria pass, the issue moves to `Done`.
 
-### 7. Oversight (continuous, not a stage)
+### 7. Release & incidents (continuous)
+**release-manager** batches `Done` work into releases: versioning, changelogs, release notes, app-store submission prep — a human always triggers the production release (secondary gate). **incident-responder** handles production incidents: diagnoses from logs/metrics, proposes mitigation or rollback — a human approves any production action; every incident ends in a blameless postmortem and a regression-test issue. **technical-writer** keeps user-facing and API documentation current as features ship.
+
+### 8. Oversight (continuous, not a stage)
 - **program-tracker** watches the whole board: posts scheduled status reports (shipped / in-flight / blocked / gate violations / aging issues), flags anomalies.
 - **engineering-auditor**, **qa-auditor**, **product-auditor** sample completed work in their domain and file `audit-finding` issues.
 - **business-evaluator** checks shipped work against the PRD's stated business goals and success metrics, reporting drift.
@@ -62,5 +65,6 @@ The matching **pr-reviewer-\*** reviews the PR. **ux-design-reviewer** joins for
 
 Group agents into Multica squads per project or per function:
 - **Delivery squad** (per project): the developers + reviewers + QA for that project's stack.
-- **Product squad**: product-manager, business-analyst, ux-design-reviewer.
+- **Product squad**: product-manager, business-analyst, ux-design-reviewer, technical-writer.
+- **Release & reliability squad**: release-manager, incident-responder, devops-engineer, bug-triager.
 - **Oversight squad**: program-tracker + all auditors — workspace-wide, never project-scoped, so audits stay independent.

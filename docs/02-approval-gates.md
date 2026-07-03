@@ -57,7 +57,8 @@ Beyond architecture, these also stop for a human by convention:
 
 | Gate | Who stops | Human action to proceed |
 |---|---|---|
-| Production deploy / release | devops-engineer | Human triggers or approves the deploy |
+| Production deploy / release | devops-engineer, release-manager | Human triggers or approves the deploy/release |
+| Production incident mitigation / rollback | incident-responder | Human approves the mitigation before it is executed |
 | Destructive data migration | database-engineer | Human comment `APPROVED` on the migration plan |
 | Scope change discovered mid-task | any agent | product-manager + human re-scope the issue |
 | Security finding of high severity | security-reviewer | Human ack before the PR can merge |

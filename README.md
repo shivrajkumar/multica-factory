@@ -9,16 +9,17 @@ Built for a stack of: **React, Next.js, React Native (Expo), Shopify, NestJS, No
 | Folder | Contents |
 |---|---|
 | `docs/` | The operating model: how work flows, board conventions, and the human approval gate every agent obeys. Read these first. |
-| `agents/` | 30 agent definitions. Each file is copy-paste-ready: a Multica config table, a fenced **System Instructions** block, the skills to attach, and escalation rules. |
-| `skills/` | 38 skills in the [Anthropic Agent Skills open standard](https://agentskills.io) (`<skill>/SKILL.md`) — directly importable into Multica. |
+| `agents/` | 43 agent definitions. Each file is copy-paste-ready: a Multica config table, a fenced **System Instructions** block, the skills to attach, and escalation rules. |
+| `skills/` | 47 skills in the [Anthropic Agent Skills open standard](https://agentskills.io) (`<skill>/SKILL.md`) — directly importable into Multica. |
 
 ## The roster at a glance
 
-- **Product**: product-manager, business-analyst
+- **Product**: product-manager, business-analyst, technical-writer, seo-specialist
 - **Architecture**: system-architect, tech-lead-frontend, tech-lead-backend, tech-lead-mobile
-- **Engineering**: react, nextjs, react-native, shopify, nestjs, node-express developers, database-engineer, devops-engineer
-- **Review**: per-stack PR reviewers (react, nextjs, react-native, shopify, nestjs, node-express, database), ux-design-reviewer, security-reviewer
-- **QA**: qa-engineer, test-automation-engineer
+- **Engineering**: react, nextjs, react-native, shopify, nestjs, node-express developers, database-engineer, devops-engineer, release-manager, incident-responder
+- **Review**: per-stack PR reviewers (react, nextjs, react-native, shopify, nestjs, node-express, database), ux-design-reviewer, security-reviewer, performance reviewers (web, mobile, backend)
+- **QA**: qa-engineer-web, qa-engineer-mobile, qa-engineer-api, bug-triager, test-automation-engineer
+- **Data & AI**: analytics-engineer, data-engineer, ai-engineer
 - **Oversight**: program-tracker, engineering-auditor, qa-auditor, product-auditor, business-evaluator
 
 Full index with model recommendations and skill attachments: [`docs/04-agent-roster.md`](docs/04-agent-roster.md).
@@ -47,7 +48,7 @@ Multica agents are created in the UI (there is no file import for agents):
 4. Attach the skills listed in the doc's **Skills to attach** section.
 5. Set visibility and concurrency per the config table.
 
-Repeat for every file under `agents/`. Start with the core loop if you want to ramp up gradually: `product-manager`, `system-architect`, one developer, one PR reviewer, `qa-engineer`, `program-tracker`.
+Repeat for every file under `agents/`. Start with the core loop if you want to ramp up gradually: `product-manager`, `system-architect`, one developer, one PR reviewer, one `qa-engineer-*`, `program-tracker`.
 
 ### 3. Set up the board
 

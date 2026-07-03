@@ -1,6 +1,6 @@
 ---
 name: test-plan-writing
-description: Teaches how to derive a test plan directly from a PRD's Given/When/Then acceptance criteria, with edge/negative/regression coverage, risk-based prioritization, and clear exit criteria. Use whenever a qa-engineer must plan testing for an issue before executing it.
+description: Teaches how to derive a test plan directly from a PRD's Given/When/Then acceptance criteria, with edge/negative/regression coverage, risk-based prioritization, and clear exit criteria. Use whenever a QA agent (qa-engineer-web, qa-engineer-mobile, or qa-engineer-api) must plan testing for an issue before executing it.
 ---
 
 # Test Plan Writing

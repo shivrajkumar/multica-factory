@@ -37,7 +37,7 @@ For each sampled issue, walk the comment and label history and confirm each link
 - [ ] **Gate** — either an ADR comment + `adr-approved` (added by a human) + an `APPROVED: <name>` comment, or `no-adr-needed` with a one-line justification
 - [ ] **PR** — a PR linked to the issue, opened during `In Development`
 - [ ] **Review** — required reviewer approvals present (stack `pr-reviewer-*`, plus ux-design-reviewer / security-reviewer / pr-reviewer-database where the change type demands it)
-- [ ] **QA evidence** — qa-engineer verified each acceptance criterion with evidence in comments; automated tests added/updated
+- [ ] **QA evidence** — the matching qa-engineer-* agent verified each acceptance criterion with evidence in comments; automated tests added/updated
 - [ ] **DoD** — no open `critical` / `major` bugs linked at the time it went `Done`
 
 Every missing or out-of-order link is a finding.

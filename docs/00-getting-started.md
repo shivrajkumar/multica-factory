@@ -30,7 +30,7 @@ Before letting the factory loose on real work, run one small feature through the
 4. A human reviews the ADR, comments `APPROVED`, adds the `adr-approved` label, and moves the issue to `Ready for Development`.
 5. Assign to the matching developer agent → code + PR → status `In Review`.
 6. Assign the matching **pr-reviewer** → review comments → developer addresses → status `In QA`.
-7. **qa-engineer** verifies against acceptance criteria → status `Done`.
+7. The matching QA agent (**qa-engineer-api** for this endpoint example) verifies against acceptance criteria → status `Done`.
 8. Check that **program-tracker**'s next report includes the shipped issue.
 
 If any agent skipped the `Awaiting Human Approval` stop, its skills are not attached correctly — fix before proceeding.

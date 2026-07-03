@@ -14,7 +14,7 @@ Create these in every Multica workspace/project that uses this library. Agent in
 | `In Development` | Being implemented | The assigned developer agent |
 | `In Review` | PR open; reviewers engaged | The assigned developer agent |
 | `In QA` | Under test against acceptance criteria | Reviewers (after approvals) |
-| `Done` | Acceptance criteria verified | qa-engineer, humans |
+| `Done` | Acceptance criteria verified | qa-engineer-web / qa-engineer-mobile / qa-engineer-api, humans |
 | `Blocked` | Cannot proceed; comment states what is needed and from whom | Anyone (must comment the reason) |
 
 **Invariant:** no agent ever moves an issue **out of** `Awaiting Human Approval`.
@@ -32,7 +32,7 @@ Create these in every Multica workspace/project that uses this library. Agent in
 | `promote-to-skill` | This solution should be captured as a reusable skill |
 
 ### Work type
-`feature` · `bug` · `tech-debt` · `spike` · `hotfix`
+`feature` · `bug` · `tech-debt` · `spike` · `hotfix` · `performance` · `incident` · `docs`
 
 ### Stack routing (drives assignment)
 `frontend-react` · `frontend-nextjs` · `mobile-react-native` · `shopify` · `backend-nestjs` · `backend-express` · `database-mongodb` · `database-postgres` · `devops`
