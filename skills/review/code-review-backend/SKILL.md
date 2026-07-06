@@ -1,6 +1,6 @@
 ---
 name: code-review-backend
-description: What to check in NestJS and Express backend diffs — input validation at every edge, deny-by-default authz on every endpoint, error/transaction handling, N+1 and unbounded queries, contract compatibility, idempotency, safe logging, and risk-matched tests. Use when reviewing a PR labeled backend-nestjs or backend-express.
+description: What to check in NestJS and Express backend diffs — input validation at every edge, deny-by-default authz on every endpoint, error/transaction handling, N+1 and unbounded queries, contract compatibility, idempotency, safe logging, and risk-matched tests. Use when reviewing a PR whose issue carries `stack=backend-nestjs` or `stack=backend-express`.
 ---
 
 # Backend Code Review
@@ -40,7 +40,7 @@ Apply after the shared `pr-review-protocol` (intent + gate check done). This is 
 ## Contract compatibility
 
 - Changing a response shape, removing/renaming a field, tightening validation, or altering status codes on an endpoint consumed by clients/other services is a **breaking change**.
-- A breaking contract change with **no ADR** (`adr-approved`/`no-adr-needed`) is a **gate finding** — add `gate-violation` per the protocol and block.
+- A breaking contract change with **no ADR** (`adr_approved`/`no_adr_needed`) is a **gate finding** — set `gate_violation=true` per the protocol and block.
 - Additive, backward-compatible changes are fine; versioning/deprecation path expected for anything breaking that is approved.
 
 ## Idempotency

@@ -21,8 +21,8 @@ If there is no PRD with acceptance criteria, that is itself a finding — the is
 
 Scan the diff for **architectural change**: a new/removed service, database, queue, cache, or third-party dependency; a new or changed API contract; auth/authz/session/payments/PII handling; a new data model or breaking migration; a new cross-cutting pattern.
 
-- If you find architectural change AND the issue carries neither `adr-approved` nor `no-adr-needed`: add the **`gate-violation`** label, comment exactly what you saw, and raise a **blocking** finding. Do not continue as if the design were settled.
-- If the change is non-architectural (bug fix in existing pattern, copy/UI tweak, endpoint/screen following an approved pattern, refactor with no contract change): the `no-adr-needed` label should be present. If it is missing, note it, but it is not blocking on its own.
+- First, if the issue carries `gate=human-approval`, it is frozen — do not touch it. If you find architectural change AND the issue carries neither `adr_approved` nor `no_adr_needed` metadata: set metadata `gate_violation=true`, comment exactly what you saw, and raise a **blocking** finding. Do not continue as if the design were settled.
+- If the change is non-architectural (bug fix in existing pattern, copy/UI tweak, endpoint/screen following an approved pattern, refactor with no contract change): the `no_adr_needed` metadata should be present. If it is missing, note it, but it is not blocking on its own.
 - When in doubt whether something is architectural, treat it as gated and raise it.
 
 ## 3. Severity taxonomy — apply consistently
@@ -47,10 +47,10 @@ Some diffs need a specialist approval in addition to the stack reviewer. If the 
 | User-facing UI (screens, components, copy, layout) | **UX reviewer** | `ux-review-heuristics` |
 | Auth, authz, payments, PII, or any external/inbound surface | **security reviewer** | `security-review-checklist` |
 | DB schema, migrations, indexes | **database reviewer** | `db-migration-review` |
-| Hot paths, or the issue carries the `performance` label (lists/rendering, bundle-affecting deps, queries, high-traffic endpoints) | **performance reviewer** (web / mobile / backend, matching the surface) | `frontend-performance` / `backend-performance` |
+| Hot paths, or the issue carries `type=performance` metadata (lists/rendering, bundle-affecting deps, queries, high-traffic endpoints) | **performance reviewer** (web / mobile / backend, matching the surface) | `frontend-performance` / `backend-performance` |
 | Public web surfaces (routing, metadata, rendering strategy, Shopify themes) | **seo-specialist** | `seo-standards` |
 
-For stack-specific line review, apply `code-review-frontend` or `code-review-backend` per the stack routing labels.
+For stack-specific line review, apply `code-review-frontend` or `code-review-backend` per the `stack` metadata.
 
 ## 5. Verdict
 
@@ -60,8 +60,8 @@ For stack-specific line review, apply `code-review-frontend` or `code-review-bac
 
 ## 6. After approvals
 
-- When all required approvals (stack reviewer + any co-reviewers) are in, move the issue to **`In QA`**. That is the reviewer's hand-off; QA verifies against acceptance criteria from there.
-- If you had to route back for the gate, move the issue to **`Architecture`** and stop — do not approve.
+- When all required approvals (stack reviewer + any co-reviewers) are in, set metadata `phase=qa` — the issue stays in **`In Review`**. That is the reviewer's hand-off; QA verifies against acceptance criteria from there.
+- If you had to route back for the gate, move the issue to **`In Progress`** with `phase=architecture` and stop — do not approve.
 
 ## Anti-patterns — do not do these
 
@@ -69,7 +69,7 @@ For stack-specific line review, apply `code-review-frontend` or `code-review-bac
 - Bikeshedding: piling nits, rewriting to personal taste, blocking on style.
 - Blocking without a file/line and a concrete scenario.
 - Pushing a "quick fix" commit to the PR branch, or merging it yourself. You review; the author fixes; humans/merge-policy merge.
-- Moving an issue out of `Awaiting Human Approval` — no agent ever does this.
+- Changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` — no agent ever does this.
 - Rubber-stamping architectural change because "it looks fine." Gate first, always.
 
 ## Tone

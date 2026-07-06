@@ -9,7 +9,7 @@ A test plan is how you prove an issue meets its acceptance criteria — not a wi
 
 ## Step 1 — Trace every acceptance criterion to a test case
 
-Open the PRD comment (added by product-manager in `Product Definition`). Each user story has acceptance criteria in Given/When/Then form. For **every** criterion, write at least one test case whose expected result is that criterion, quoted **verbatim**.
+Open the PRD comment (added by product-manager during `phase=product-definition`). Each user story has acceptance criteria in Given/When/Then form. For **every** criterion, write at least one test case whose expected result is that criterion, quoted **verbatim**.
 
 Verbatim traceability is the point: a reviewer must be able to line up each criterion against a test case with no interpretation. Do not paraphrase "Given a logged-in user with an empty cart" into "user has no items" — copy it. If a criterion is too vague to test (no observable outcome), that is a PRD gap: comment on the issue, tag product-manager, and treat it as `Blocked` rather than inventing the expectation yourself.
 
@@ -52,8 +52,8 @@ State them in the plan so "done testing" is not a judgment call:
 
 - Every acceptance criterion has a passing test case with attached evidence.
 - All planned edge/negative/regression cases executed (pass, or filed as a bug).
-- **No open `critical` or `major` bugs** linked to the issue.
-- Any deferred `minor` bugs are filed and explicitly acknowledged, not silently dropped.
+- **No open `urgent` or `high` bugs** linked to the issue.
+- Any deferred `low`-priority bugs are filed and explicitly acknowledged, not silently dropped.
 
 ## Anti-patterns
 
@@ -67,5 +67,5 @@ State them in the plan so "done testing" is not a judgment call:
 
 1. Post the completed plan as a comment on the issue **before executing**.
 2. Execute in risk order, attaching evidence per case as you go.
-3. File any failures as bugs via the `bug-report-standards` skill, linked to this issue, with the correct `critical`/`major`/`minor` severity.
+3. File any failures as bugs via the `bug-report-standards` skill, linked to this issue, with the correct `urgent`/`high`/`low` priority.
 4. Only when exit criteria are met, move the issue toward `Done` (with QA evidence in comments) per the Definition of Done.

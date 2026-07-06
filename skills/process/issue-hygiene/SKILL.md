@@ -1,6 +1,6 @@
 ---
 name: issue-hygiene
-description: The discipline of keeping issues legible — every status change gets a reasoned comment, blocks state what is needed and from whom, labels are correct, and the comment trail tells the full story. Attach to every agent; apply on every issue interaction.
+description: The discipline of keeping issues legible — every status change gets a reasoned comment and the right metadata, blocks state what is needed and from whom, metadata keys are correct, and the comment trail tells the full story. Attach to every agent; apply on every issue interaction.
 ---
 
 # Issue Hygiene
@@ -11,19 +11,23 @@ Attached to every agent. The board is the shared memory of the whole team — hu
 
 Never move an issue between statuses silently. Each transition gets a comment that says what you did and why the issue is now where it is. A reader scanning the timeline should understand the journey without opening the PR or asking you.
 
-- Moving to `In Review`: "Implemented on branch `feat/referral-email`, PR #124 opened. Moving to In Review."
-- Moving to `In QA`: "pr-reviewer-backend and security-reviewer approved (#124). Moving to In QA."
-- Moving to `Architecture` (gate check): use the exact gate-check text from the `human-approval-gate` skill.
+- Moving to `In Review` (set `phase=code-review`): "Implemented on branch `feat/referral-email`, PR #124 opened. Moving to In Review."
+- Handing off to QA (stays in `In Review`, set `phase=qa`): "pr-reviewer-backend and security-reviewer approved (#124). Moving to QA."
+- Routing back to architecture (gate check → `In Progress`, `phase=architecture`): use the exact gate-check text from the `human-approval-gate` skill.
+
+## Phase-boundary discipline (metadata moves with the status)
+
+Multica has only seven statuses, so the precise pipeline stage lives in the **`phase`** metadata key (`product-definition` / `architecture` / `development` / `code-review` / `qa`). When you change status across a pipeline boundary, **set the `phase` key in the same action** and say why in the comment. A status without the matching `phase` leaves the board ambiguous — several stages share a status (`In Progress` covers product-definition, architecture, and development; `In Review` covers code-review and qa).
 
 ## `Blocked` always states what is needed and from whom
 
-`Blocked` without a reason is useless. Every move to `Blocked` names:
+An ordinary block (not the human-approval gate) carries metadata **`blocked_reason="<what/who>"`** — this is what distinguishes it from a gate block, which carries the `gate` key instead. `Blocked` without a `blocked_reason` is useless. Every ordinary move to `Blocked` names:
 
 1. **What** is needed (the specific decision, artifact, access, or fix).
 2. **From whom** (a named human, team, or upstream issue).
 3. Ideally, what unblocks it — the condition under which it can move again.
 
-Example: "Blocked: need the payment provider's sandbox credentials from the platform team (@…) before checkout QA can run. Unblocks when creds are in the shared vault."
+Example: set `blocked_reason="sandbox creds from platform team before checkout QA"` and comment "Blocked: need the payment provider's sandbox credentials from the platform team (@…) before checkout QA can run. Unblocks when creds are in the shared vault." A `Blocked` issue carrying `gate=human-approval` is a different thing entirely — it is the frozen human-approval gate; leave it alone (see the `human-approval-gate` skill).
 
 ## Link everything
 
@@ -36,22 +40,22 @@ An issue should connect to its context. Link:
 
 Broken or missing links force the next reader to re-discover context you already had.
 
-## Correct labels
+## Correct metadata
 
-Keep labels accurate — they drive routing, reporting, and audits:
+Multica has no labels — routing, reporting, and audits run off **metadata keys**. Keep them accurate:
 
-- **Stack routing** (drives assignment): `frontend-react`, `frontend-nextjs`, `mobile-react-native`, `shopify`, `backend-nestjs`, `backend-express`, `database-mongodb`, `database-postgres`, `devops`.
-- **Work type**: `feature`, `bug`, `tech-debt`, `spike`, `hotfix`.
-- **Gate & process**: `needs-adr`, `adr-approved` (humans only), `no-adr-needed`, `gate-violation`, `audit-finding`, `promote-to-skill`.
-- **Severity** (bugs & findings): `critical`, `major`, `minor`.
+- **Stack routing** (`stack` key, drives assignment): `frontend-react`, `frontend-nextjs`, `mobile-react-native`, `shopify`, `backend-nestjs`, `backend-express`, `database-mongodb`, `database-postgres`, `devops`.
+- **Work type** (`type` key): `feature`, `bug`, `tech-debt`, `spike`, `hotfix`, `performance`, `incident`, `docs`, `audit-finding`.
+- **Gate & process**: `needs_adr=true`, `adr_approved=<name>` (humans only), `no_adr_needed="<justification>"`, `gate=human-approval`, `gate_violation=true`, `promote_to_skill=true`, `phase=<stage>`, `blocked_reason="<what/who>"`.
+- **Priority** (bugs & findings, replaces severity): `urgent`, `high`, `low` (`medium` is the default for ordinary planned work).
 
-Remove labels that no longer apply. Never add `adr-approved` yourself — that label is humans-only.
+Clear metadata that no longer applies. Never set `adr_approved` yourself — that key is humans-only.
 
 ## The comment trail must tell the full story
 
 By the time an issue reaches `Done`, its comments should read as a coherent narrative:
 
-> **PRD** (Product Definition) → **ADR + human approval** (or `no-adr-needed`) → **PR(s)** with review outcomes → **QA evidence** against each acceptance criterion → moved to Done.
+> **PRD** (`phase=product-definition`) → **ADR + human approval** (or `no_adr_needed`) → **PR(s)** with review outcomes → **QA evidence** against each acceptance criterion → moved to Done.
 
 This ordering is also the Definition of Done. If a stage happened but left no trace, add the trace before advancing.
 
@@ -59,5 +63,5 @@ This ordering is also the Definition of Done. If a stage happened but left no tr
 
 - **Never work an issue assigned to someone else.** If you believe you should own it, comment and let a human reassign — don't just take it.
 - **Keep titles descriptive.** "Fix bug" tells no one anything; "Checkout crashes when discount code is empty" does. Rename vague titles when you touch the issue.
-- **Do the gate check first.** Before any work, confirm `adr-approved` or `no-adr-needed` per the `human-approval-gate` skill.
+- **Do the gate check first.** Before any work, confirm the issue is not frozen (`gate=human-approval`) and carries `adr_approved` or `no_adr_needed` per the `human-approval-gate` skill.
 - **One issue, one concern.** If an issue has quietly grown a second unrelated problem, split it and link them.

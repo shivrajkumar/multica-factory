@@ -43,16 +43,16 @@ Pick one:
 Multica agents are created in the UI (there is no file import for agents):
 
 1. Go to **Settings → Agents → New Agent**.
-2. Set the **Name**, **Runtime** (Claude Code), and **Model** from the agent doc's config table.
+2. Set the **Name**, **Runtime** (any coding-agent CLI your daemon exposes — Claude Code, Codex, Cursor, Gemini, …), and a **Model** matching the doc's recommended tier.
 3. Paste the doc's fenced **System Instructions** block into the System Instructions field.
 4. Attach the skills listed in the doc's **Skills to attach** section.
 5. Set visibility and concurrency per the config table.
 
 Repeat for every file under `agents/`. Start with the core loop if you want to ramp up gradually: `product-manager`, `system-architect`, one developer, one PR reviewer, one `qa-engineer-*`, `program-tracker`.
 
-### 3. Set up the board
+### 3. Agree on the board conventions
 
-Create the workspace statuses and labels in [`docs/03-board-conventions.md`](docs/03-board-conventions.md). The **`Awaiting Human Approval`** status is load-bearing — the entire human approval gate depends on it existing and on humans being the only ones who move issues out of it.
+Multica has a fixed status set and no labels, so there is nothing to create — instead the team adopts the metadata-key conventions in [`docs/03-board-conventions.md`](docs/03-board-conventions.md) and agrees to use them consistently. The load-bearing one is the **`gate=human-approval`** metadata key: the entire human approval gate depends on every teammate treating an issue that carries it as frozen, and on humans being the only ones who remove the key and move the issue onward.
 
 ### 4. Read the operating model
 
@@ -60,7 +60,7 @@ Create the workspace statuses and labels in [`docs/03-board-conventions.md`](doc
 
 ## The one rule that is never optional
 
-> **No agent designs and ships architecture on its own.** Any system-design or architectural decision must be written up as an ADR, the issue moved to `Awaiting Human Approval`, and work stopped until a human approves. Every agent in this library enforces this via the `human-approval-gate` skill.
+> **No agent designs and ships architecture on its own.** Any system-design or architectural decision must be written up as an ADR, the issue given the `gate=human-approval` metadata key and moved to `Blocked`, and work stopped until a human approves. Every agent in this library enforces this via the `human-approval-gate` skill.
 
 ## License
 

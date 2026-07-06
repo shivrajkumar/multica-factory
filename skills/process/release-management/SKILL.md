@@ -30,7 +30,7 @@ Hotfixes are always on-demand and still pass the gate (expedited, never skipped 
 
 - [ ] Every included issue meets **Definition of Done** (acceptance criteria verified, PR merged, tests passing).
 - [ ] Full **regression suite green** on the release candidate build.
-- [ ] **No open `critical` bugs** linked to any included issue (open `major` requires explicit human sign-off to ship).
+- [ ] **No open `urgent`-priority bugs** linked to any included issue (open `high`-priority requires explicit human sign-off to ship).
 - [ ] **Changelog / release notes written** (format below) and version number chosen per SemVer.
 - [ ] **Rollback plan documented** — exact steps, blast radius, and the trigger conditions that would invoke it.
 - [ ] Migrations (if any) are reversible or have a data-recovery plan; destructive migrations are separately human-approved.
@@ -67,7 +67,7 @@ Rules: no internal jargon or ticket-speak in user-facing lines; one line per cha
 - [ ] Store **metadata** current: title, description, screenshots, what's-new text (reuse the changelog's user-facing lines).
 - [ ] **Review-guideline risks** assessed: permissions justified, no private APIs, account-deletion path present, purchases use the platform's billing where required. Flag anything likely to draw a rejection.
 - [ ] **Phased rollout** configured: start at 1–5%, hold, then step (e.g. 5 → 10 → 25 → 50 → 100%) with a bake period at each step and crash/ANR thresholds that halt the rollout.
-- [ ] **Forced-update policy**: set the minimum-supported-version gate only for releases that fix a `critical` bug or a breaking server change; document why, since it hard-blocks users.
+- [ ] **Forced-update policy**: set the minimum-supported-version gate only for releases that fix an `urgent`-priority bug or a breaking server change; document why, since it hard-blocks users.
 
 ## Web / backend — deploy specifics
 
@@ -78,7 +78,7 @@ Rules: no internal jargon or ticket-speak in user-facing lines; one line per cha
 
 > | Production deploy / release | devops-engineer, release-manager | Human triggers or approves the deploy/release |
 
-Prepare the release fully — candidate built, checklist green, notes and rollback plan posted as an issue comment — then move the issue to **`Awaiting Human Approval`** and **STOP**. Do not deploy, do not submit to the store, do not flip the production flag. A human triggers or approves it. Only a human moves the issue out of `Awaiting Human Approval`.
+Prepare the release fully — candidate built, checklist green, notes and rollback plan posted as an issue comment — then set metadata **`gate=human-approval`**, move the issue to **`Blocked`**, and **STOP**. Do not deploy, do not submit to the store, do not flip the production flag. A human triggers or approves it. An issue carrying `gate=human-approval` is frozen for agents — only a human removes the `gate` key and moves it on.
 
 ## Post-release monitoring window & rollback triggers
 
@@ -86,7 +86,7 @@ After a human ships, watch for a defined bake window (e.g. 30–60 min for backe
 
 - Error rate or crash/ANR rate exceeds the pre-set threshold vs. the prior baseline.
 - p95/p99 latency regresses beyond budget.
-- A new `critical` bug is confirmed against the release.
+- A new `urgent`-priority bug is confirmed against the release.
 
 Record the outcome on the release issue: what shipped, when, metrics observed, and either "clean" or the rollback story. A rollback that fires is an incident — hand off to `skills/process/incident-response`.
 

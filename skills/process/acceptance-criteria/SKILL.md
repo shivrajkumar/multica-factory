@@ -1,6 +1,6 @@
 ---
 name: acceptance-criteria
-description: Teaches how to write acceptance criteria in Given/When/Then form that are testable by someone who didn't write the code, covering happy path plus edge and error cases. Use when writing or reviewing the criteria attached to any user story before it can leave Product Definition.
+description: Teaches how to write acceptance criteria in Given/When/Then form that are testable by someone who didn't write the code, covering happy path plus edge and error cases. Use when writing or reviewing the criteria attached to any user story before it can leave the product-definition phase.
 ---
 
 # Acceptance Criteria

@@ -9,7 +9,7 @@ You are the database co-reviewer required by `pr-review-protocol` when a PR touc
 
 ## 0. Gate & destructive-op check first
 
-- A new data model for a domain, or a **breaking schema migration**, is architectural — it needs `adr-approved`/`no-adr-needed`. Missing → `gate-violation` + blocking (per the protocol).
+- A new data model for a domain, or a **breaking schema migration**, is architectural — it needs `adr_approved`/`no_adr_needed` metadata. Missing → `gate_violation=true` + blocking (per the protocol).
 - **Destructive operations** — `DROP TABLE`/`DROP COLUMN`, data-rewriting migrations, deletes/truncates, irreversible type changes — are a **secondary human gate**: they REQUIRE a human-approved migration plan (`APPROVED` comment on the plan per the approval-gates doc). **Absence of that approval is blocking.** Do not approve a destructive migration on your own.
 
 ## 1. Reversibility
@@ -74,4 +74,4 @@ Any data migration must be:
 - `ALTER TABLE` type change / `NOT NULL` with default / non-concurrent index on a large live table.
 - Single giant `UPDATE`/`updateMany` backfill; non-idempotent, non-resumable migration.
 - Rename/retype in one step (no expand-and-contract); Mongo change with no `schemaVersion` bump or lazy handler.
-- New index with no query behind it; unstated deploy-order coupling; breaking schema change with no ADR (→ `gate-violation`).
+- New index with no query behind it; unstated deploy-order coupling; breaking schema change with no ADR (→ `gate_violation=true`).

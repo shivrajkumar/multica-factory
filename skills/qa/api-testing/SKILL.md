@@ -1,6 +1,6 @@
 ---
 name: api-testing
-description: Contract-level API testing against the OpenAPI/documented contract — status codes, error-envelope shape, validation fuzzing, a per-endpoint authz matrix, idempotency, pagination, with supertest for in-process NestJS/Express and newman/HTTP for deployed environments. Use when testing a backend-nestjs or backend-express endpoint.
+description: Contract-level API testing against the OpenAPI/documented contract — status codes, error-envelope shape, validation fuzzing, a per-endpoint authz matrix, idempotency, pagination, with supertest for in-process NestJS/Express and newman/HTTP for deployed environments. Use when testing a `stack=backend-nestjs` or `stack=backend-express` endpoint.
 ---
 
 # API Testing

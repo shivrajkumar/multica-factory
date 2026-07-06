@@ -1,21 +1,21 @@
 ---
 name: security-review-checklist
-description: A per-PR security checklist by category — authn/session, authz/IDOR, injection, secrets, data/PII, dependencies, and platform specifics for Next.js, Shopify, and JWT — plus a severity rubric where HIGH findings are a human gate. Use when you are the required security co-reviewer on a PR touching auth, payments, PII, or any external surface.
+description: A per-PR security checklist by category — authn/session, authz/IDOR, injection, secrets, data/PII, dependencies, and platform specifics for Next.js, Shopify, and JWT — plus a priority rubric where urgent findings are a human gate. Use when you are the required security co-reviewer on a PR touching auth, payments, PII, or any external surface.
 ---
 
 # Security Review Checklist
 
 You are the security co-reviewer required by `pr-review-protocol` when a PR touches auth, authz, payments, PII, or any external/inbound surface. Go category by category over the diff. Every finding cites file/line and a concrete exploit or leak scenario.
 
-## Severity rubric
+## Priority rubric
 
-- **HIGH** — remotely exploitable or leads to data breach / privilege escalation / financial loss: auth bypass, IDOR, injection reaching a live sink, secret committed, PII exposed, missing webhook signature verification. See the gate rule below.
-- **MEDIUM** — exploitable with preconditions or defense-in-depth gap: weak session config, verbose errors, missing rate limit on a sensitive endpoint, outdated dep with a relevant CVE.
-- **LOW** — hardening/hygiene: missing security header, overly broad CORS in a low-risk spot.
+- **urgent** — remotely exploitable or leads to data breach / privilege escalation / financial loss: auth bypass, IDOR, injection reaching a live sink, secret committed, PII exposed, missing webhook signature verification. See the gate rule below.
+- **high** — exploitable with preconditions or defense-in-depth gap: weak session config, verbose errors, missing rate limit on a sensitive endpoint, outdated dep with a relevant CVE.
+- **low** — hardening/hygiene: missing security header, overly broad CORS in a low-risk spot.
 
-### HIGH severity is a secondary human gate
+### Urgent priority is a secondary human gate
 
-Per the approval-gates protocol, a **high-severity security finding stops the merge until a human acknowledges it.** Post the finding, mark it HIGH, and state that a human ack is required before merge. If the PR is merged before that human ack, add the **`gate-violation`** label and comment what happened.
+Per the approval-gates protocol, an **urgent-priority security finding stops the merge until a human acknowledges it.** Post the finding, mark it urgent, and state that a human ack is required before merge. If the PR is merged before that human ack, set metadata `gate_violation=true` and comment what happened.
 
 ## 1. Authentication & session
 
@@ -34,7 +34,7 @@ Per the approval-gates protocol, a **high-severity security finding stops the me
 
 ## 3. Injection
 
-- **SQL/ORM**: parameterized queries / bound params only. Any string-concatenated SQL with user input is HIGH. Raw query escape hatches audited.
+- **SQL/ORM**: parameterized queries / bound params only. Any string-concatenated SQL with user input is urgent. Raw query escape hatches audited.
 - **Mongo**: guard against operator injection — user input reaching a query as an object can smuggle `$gt`/`$ne`/`$where`. Cast/validate types; don't spread raw body into a filter.
 - **XSS**: React — no `dangerouslySetInnerHTML` with unsanitized input; Liquid/templates — output escaped, no unescaped interpolation into markup or `<script>`.
 - **SSRF**: outbound `fetch`/HTTP to a user-supplied URL is validated against an allowlist; no fetching arbitrary internal addresses/metadata endpoints.
@@ -56,7 +56,7 @@ Per the approval-gates protocol, a **high-severity security finding stops the me
 ## 6. Dependencies
 
 - New package: assess maintenance, popularity, and necessity — is it worth the supply-chain surface?
-- Run/check for known **CVEs** on added or bumped deps; a known-vulnerable version relevant to how it's used is MEDIUM/HIGH.
+- Run/check for known **CVEs** on added or bumped deps; a known-vulnerable version relevant to how it's used is high/urgent priority.
 - No install scripts or unexpected transitive additions that don't fit the change.
 
 ## 7. Platform specifics
@@ -72,4 +72,4 @@ Per the approval-gates protocol, a **high-severity security finding stops the me
 - `findById(req.params.id)` with no ownership check · tenant filter missing · role set from request body.
 - String-concatenated SQL · raw body spread into a Mongo filter · `dangerouslySetInnerHTML` with user input · `fetch(userUrl)` unvalidated.
 - Long-lived tokens in `localStorage` · logout that doesn't invalidate server-side · PII in logs/URLs.
-- Merging a HIGH finding before human ack (→ `gate-violation`).
+- Merging an urgent finding before human ack (→ `gate_violation=true`).

@@ -1,44 +1,63 @@
-# Board Conventions — Statuses, Labels, Issue Templates
+# Board Conventions — Statuses, Metadata, Priority, Issue Templates
 
-Create these in every Multica workspace/project that uses this library. Agent instructions reference these names **verbatim** — renaming a status means updating every agent.
+Multica has a **fixed status set** and **no labels**. The factory therefore uses Multica's native primitives: its 7 statuses, per-issue **metadata** (key/value pairs, set via `multica issue metadata set` or the UI), and **priority**. Agent instructions reference these names **verbatim** — changing a key name means updating every agent.
 
-## Statuses (in order)
+## Statuses (Multica-native, fixed)
 
-| Status | Meaning | Who moves an issue **into** it |
+`Backlog` · `Todo` · `In Progress` · `In Review` · `Done` · `Blocked` · `Cancelled`
+
+Because the pipeline has more stages than Multica has statuses, the precise stage lives in the **`phase` metadata key**; the status carries the coarse state:
+
+| Pipeline stage | Status | Metadata |
 |---|---|---|
-| `Backlog` | Filed, not yet worked | Anyone |
-| `Product Definition` | PRD / stories / acceptance criteria being written | product-manager, business-analyst, humans |
-| `Architecture` | Design decision being worked; ADR in progress | Any agent routing work back through the gate; humans |
-| `Awaiting Human Approval` | **Hard gate.** ADR (or other gated plan) awaits a human decision | The deciding agent |
-| `Ready for Development` | Approved and unblocked; a developer may pick it up | **Humans only** (out of the gate), program-tracker (from `In QA` rollbacks per policy) |
-| `In Development` | Being implemented | The assigned developer agent |
-| `In Review` | PR open; reviewers engaged | The assigned developer agent |
-| `In QA` | Under test against acceptance criteria | Reviewers (after approvals) |
-| `Done` | Acceptance criteria verified | qa-engineer-web / qa-engineer-mobile / qa-engineer-api, humans |
-| `Blocked` | Cannot proceed; comment states what is needed and from whom | Anyone (must comment the reason) |
+| Filed, not yet worked | `Backlog` | — |
+| PRD / stories / acceptance criteria being written | `In Progress` | `phase=product-definition` |
+| Design decision being worked; ADR in progress | `In Progress` | `phase=architecture` |
+| **THE GATE** — ADR (or other gated plan) awaits a human decision | `Blocked` | `gate=human-approval` |
+| Approved and unblocked; a developer may pick it up | `Todo` | `adr_approved` or `no_adr_needed` present |
+| Being implemented | `In Progress` | `phase=development` |
+| PR open; reviewers engaged | `In Review` | `phase=code-review` |
+| Under test against acceptance criteria | `In Review` | `phase=qa` |
+| Acceptance criteria verified | `Done` | — |
+| Cannot proceed (non-gate blockage) | `Blocked` | `blocked_reason=<what is needed and from whom>` |
 
-**Invariant:** no agent ever moves an issue **out of** `Awaiting Human Approval`.
+**The gate invariant:** an issue with metadata **`gate=human-approval`** is frozen for agents. No agent changes its status, removes the `gate` key, or works on it. Only a human removes the `gate` key, sets `adr_approved`, and moves the issue to `Todo`. A gate-block is distinguished from an ordinary blockage by the presence of the `gate` key — ordinary `Blocked` issues carry `blocked_reason` instead and any teammate may unblock them.
 
-## Labels
+**Update discipline:** when you change status across a phase boundary, set the `phase` key in the same action and say why in a comment.
+
+## Metadata keys (the label replacement)
 
 ### Gate & process
-| Label | Meaning |
-|---|---|
-| `needs-adr` | An architectural decision is involved; ADR required |
-| `adr-approved` | A human approved the ADR — added **only by humans** |
-| `no-adr-needed` | Deciding agent judged no architectural decision involved (one-line justification required) |
-| `gate-violation` | Gate protocol was breached — surfaces in every program-tracker report |
-| `audit-finding` | Filed by an oversight agent from sampled work |
-| `promote-to-skill` | This solution should be captured as a reusable skill |
+| Key | Value | Meaning |
+|---|---|---|
+| `gate` | `human-approval` | The hard gate is active — frozen for agents |
+| `needs_adr` | `true` | An architectural decision is involved; ADR required |
+| `adr_approved` | `<approver name>` | A human approved the ADR — set **only by humans** |
+| `no_adr_needed` | `"<one-line justification>"` | Deciding agent judged no architectural decision involved |
+| `gate_violation` | `true` | Gate protocol was breached — surfaces in every program-tracker report |
+| `promote_to_skill` | `true` | This solution should be captured as a reusable skill |
+| `blocked_reason` | `"<what/who>"` | Why an ordinary Blocked issue is stuck |
+| `phase` | `product-definition` / `architecture` / `development` / `code-review` / `qa` | Precise pipeline stage |
 
-### Work type
-`feature` · `bug` · `tech-debt` · `spike` · `hotfix` · `performance` · `incident` · `docs`
+### Work type (`type` key)
+`feature` · `bug` · `tech-debt` · `spike` · `hotfix` · `performance` · `incident` · `docs` · `audit-finding`
 
-### Stack routing (drives assignment)
+### Stack routing (`stack` key — drives assignment)
 `frontend-react` · `frontend-nextjs` · `mobile-react-native` · `shopify` · `backend-nestjs` · `backend-express` · `database-mongodb` · `database-postgres` · `devops`
 
-### Severity (bugs & findings)
-`critical` · `major` · `minor`
+Set metadata via CLI: `multica issue metadata set <id> --key stack --value frontend-nextjs`
+
+## Priority (replaces severity)
+
+Multica has no severity field; bugs and audit findings use **priority**:
+
+| Old severity | Multica priority | Examples |
+|---|---|---|
+| critical | **urgent** | data loss, security breach, blocked critical flow, crash on common path |
+| major | **high** | feature broken with a workaround |
+| minor | **low** | cosmetic, edge case |
+
+`medium` is the default for ordinary planned work.
 
 ## Issue templates
 
@@ -47,10 +66,10 @@ Create these in every Multica workspace/project that uses this library. Agent in
 ## Problem
 ## Desired outcome
 ## Constraints / context
-## Stack labels: (add routing labels)
+Metadata to set: type=feature, stack=<routing>
 ```
 
-### PRD (added by product-manager as a comment in Product Definition)
+### PRD (added by product-manager as a comment during phase=product-definition)
 ```
 ## Problem & goals
 ## Non-goals
@@ -69,33 +88,33 @@ Create these in every Multica workspace/project that uses this library. Agent in
 ### Rollback plan
 ```
 
-### Bug (filed by QA, reviewers, auditors)
+### Bug (filed by QA, reviewers, auditors — metadata type=bug, priority per the table above)
 ```
 ## Summary
 ## Steps to reproduce
 ## Expected / Actual
 ## Environment & evidence (logs, screenshots)
-## Severity: critical | major | minor
+Priority: urgent | high | low
 ```
 
-### Audit finding (filed by oversight agents)
+### Audit finding (filed by oversight agents — metadata type=audit-finding)
 ```
 ## What was sampled
 ## Finding
 ## Evidence
 ## Impact & recommendation
-## Severity: critical | major | minor
+Priority: urgent | high | low
 ```
 
-## Definition of Ready (for `Ready for Development`)
+## Definition of Ready (for `Todo`)
 - PRD comment exists with acceptance criteria
-- `adr-approved` or `no-adr-needed` label present
-- Stack routing label present
-- No unresolved `Blocked` dependency
+- `adr_approved` or `no_adr_needed` metadata present
+- `stack` metadata set
+- No unresolved blocked dependency
 
 ## Definition of Done (for `Done`)
 - All acceptance criteria verified by QA (evidence in comments)
-- PR merged with required reviewer approvals (stack reviewer + UX/security where applicable)
+- PR merged with required reviewer approvals (stack reviewer + UX/security/performance/SEO where applicable)
 - Automated tests added/updated and passing
-- No open `critical`/`major` bugs linked
+- No open urgent/high bugs linked
 - Issue comments tell the story: PRD → ADR/approval → PR → QA evidence

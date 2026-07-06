@@ -28,7 +28,7 @@ Avoid horizontal slices ("all the backend," "all the UI") — they can't be demo
 
 ## When to demand a spike instead of estimating
 
-If you cannot size an issue because the *approach* is unknown, do not guess a number. Write a **spike** (label `spike`): a timeboxed investigation whose only deliverable is knowledge — a recommendation, a prototype, or the information needed to size the real work. Demand a spike when:
+If you cannot size an issue because the *approach* is unknown, do not guess a number. Write a **spike** (set `type=spike`): a timeboxed investigation whose only deliverable is knowledge — a recommendation, a prototype, or the information needed to size the real work. Demand a spike when:
 
 - The team can't agree on rough size because the unknowns dominate.
 - The work depends on an unproven library, API, or integration nobody has tried.
@@ -42,7 +42,7 @@ Any issue sized **> L** (or above your team's agreed points ceiling) is too big 
 
 1. Comment that it exceeds the size ceiling and why.
 2. Propose a split into S–M slices using a strategy above, or propose a spike if the size is unknowable.
-3. Keep it out of `Ready for Development` until it's sliced or a spike is scheduled.
+3. Keep it out of `Todo` until it's sliced or a spike is scheduled.
 
 A too-big issue is a review-and-QA hazard: large PRs get shallow reviews, and sprawling acceptance criteria get partially verified. Splitting is cheaper than the bug that slips through a rushed review of an L+ change.
 

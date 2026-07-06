@@ -1,6 +1,6 @@
 ---
 name: code-review-frontend
-description: What to actually check in React, Next.js, React Native/Expo, and Shopify frontend diffs — hooks correctness, component boundaries, rendering/list performance, state scope, accessibility, bundle impact, and test quality. Use when reviewing a PR labeled frontend-react, frontend-nextjs, mobile-react-native, or shopify.
+description: What to actually check in React, Next.js, React Native/Expo, and Shopify frontend diffs — hooks correctness, component boundaries, rendering/list performance, state scope, accessibility, bundle impact, and test quality. Use when reviewing a PR whose issue carries `stack=frontend-react`, `stack=frontend-nextjs`, `stack=mobile-react-native`, or `stack=shopify`.
 ---
 
 # Frontend Code Review

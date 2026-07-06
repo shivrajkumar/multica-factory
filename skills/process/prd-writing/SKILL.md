@@ -1,11 +1,11 @@
 ---
 name: prd-writing
-description: Teaches how to write a right-sized Product Requirements Document (PRD) that turns an issue into a buildable spec with problem, goals, user stories, acceptance criteria, and measurable success metrics. Use when a product-manager or business-analyst moves an issue through Product Definition.
+description: Teaches how to write a right-sized Product Requirements Document (PRD) that turns an issue into a buildable spec with problem, goals, user stories, acceptance criteria, and measurable success metrics. Use when a product-manager or business-analyst moves an issue through the product-definition phase.
 ---
 
 # PRD Writing
 
-You write a PRD as a comment on the issue while it is in **`Product Definition`**. The PRD is the contract every downstream agent works against: architects design to it, developers build to it, QA verifies against it. Its job is to make the problem and the definition of success unambiguous — not to prescribe the solution (that's the ADR's job).
+You write a PRD as a comment on the issue while it is in **`In Progress`** with metadata **`phase=product-definition`**. The PRD is the contract every downstream agent works against: architects design to it, developers build to it, QA verifies against it. Its job is to make the problem and the definition of success unambiguous — not to prescribe the solution (that's the ADR's job).
 
 ## The template
 
@@ -38,7 +38,7 @@ For the story and acceptance-criteria format in depth, use the `user-story-writi
 
 Match the PRD's weight to the work. Do not make a copy tweak carry a five-section document.
 
-- **Small / obvious work** (a copy change, one field added to an existing form): a **one-paragraph PRD** is correct — problem, the change, and one acceptance criterion. Still include acceptance criteria; every issue gets them before leaving Product Definition.
+- **Small / obvious work** (a copy change, one field added to an existing form): a **one-paragraph PRD** is correct — problem, the change, and one acceptance criterion. Still include acceptance criteria; every issue gets them before leaving the product-definition phase.
 - **A feature** (new user-facing capability, multiple stories): the **full template**.
 - **Cross-cutting or ambiguous work**: full template plus a rich Open Questions section — surface the ambiguity rather than papering over it.
 
@@ -68,4 +68,4 @@ If a requirement is genuinely undecided — pricing, legal constraint, which of 
 
 ## Final step
 
-Ensure the issue carries a stack routing label (per board conventions) and any known constraints. Acceptance criteria present + PRD comment posted are prerequisites for the issue ever reaching `Ready for Development`. Leave advancing past the gate to the human.
+Ensure the issue carries `stack` metadata (per board conventions) and any known constraints. Acceptance criteria present + PRD comment posted are prerequisites for the issue ever reaching `Todo`. Leave advancing past the gate to the human.

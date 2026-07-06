@@ -6,87 +6,87 @@ Source of truth for the whole roster. Every agent doc under `agents/` conforms t
 - `process/human-approval-gate`
 - `process/issue-hygiene`
 
-All agents run on the **Claude Code** runtime, **Workspace** visibility unless noted. Model recommendations assume Claude models; adjust to your access.
+Agents are **runtime- and provider-agnostic** — run them on any coding-agent runtime Multica supports (Claude Code, Codex, Cursor, Gemini, …). **Workspace** visibility unless noted. Model tiers: **Reasoning** = your provider's strongest model (e.g. Claude Opus, GPT reasoning, Gemini Ultra) for judgment-heavy roles; **Balanced** = the standard model (e.g. Claude Sonnet, GPT standard, Gemini Pro) for everything else.
 
 ## Product — `agents/product/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| product-manager | Sonnet | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria, process/estimation-and-slicing, process/status-reporting |
-| business-analyst | Sonnet | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria |
-| technical-writer | Sonnet | 3 | process/documentation-standards, backend/api-contract-design |
-| seo-specialist | Sonnet | 3 | frontend/seo-standards, frontend/nextjs-app-router-patterns, frontend/shopify-theme-and-app-dev |
+| product-manager | Balanced | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria, process/estimation-and-slicing, process/status-reporting |
+| business-analyst | Balanced | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria |
+| technical-writer | Balanced | 3 | process/documentation-standards, backend/api-contract-design |
+| seo-specialist | Balanced | 3 | frontend/seo-standards, frontend/nextjs-app-router-patterns, frontend/shopify-theme-and-app-dev |
 
 ## Architecture — `agents/architecture/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| system-architect | Opus | 2 | process/adr-writing, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging, backend/mongodb-schema-design, backend/postgres-schema-design |
-| tech-lead-frontend | Opus | 2 | process/adr-writing, frontend/react-best-practices, frontend/nextjs-app-router-patterns, frontend/frontend-performance, frontend/accessibility-standards, review/code-review-frontend |
-| tech-lead-backend | Opus | 2 | process/adr-writing, backend/nestjs-patterns, backend/express-api-design, backend/node-service-standards, backend/api-contract-design, review/code-review-backend |
-| tech-lead-mobile | Opus | 2 | process/adr-writing, frontend/react-native-expo-patterns, frontend/frontend-performance, review/code-review-frontend |
+| system-architect | Reasoning | 2 | process/adr-writing, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging, backend/mongodb-schema-design, backend/postgres-schema-design |
+| tech-lead-frontend | Reasoning | 2 | process/adr-writing, frontend/react-best-practices, frontend/nextjs-app-router-patterns, frontend/frontend-performance, frontend/accessibility-standards, review/code-review-frontend |
+| tech-lead-backend | Reasoning | 2 | process/adr-writing, backend/nestjs-patterns, backend/express-api-design, backend/node-service-standards, backend/api-contract-design, review/code-review-backend |
+| tech-lead-mobile | Reasoning | 2 | process/adr-writing, frontend/react-native-expo-patterns, frontend/frontend-performance, review/code-review-frontend |
 
 ## Engineering — `agents/engineering/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| react-developer | Sonnet | 3 | frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
-| nextjs-developer | Sonnet | 3 | frontend/nextjs-app-router-patterns, frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
-| react-native-developer | Sonnet | 3 | frontend/react-native-expo-patterns, frontend/frontend-performance, frontend/accessibility-standards |
-| shopify-developer | Sonnet | 3 | frontend/shopify-theme-and-app-dev, frontend/react-best-practices, frontend/frontend-performance |
-| nestjs-developer | Sonnet | 3 | backend/nestjs-patterns, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
-| node-express-developer | Sonnet | 3 | backend/express-api-design, backend/node-service-standards, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
-| database-engineer | Sonnet | 2 | backend/mongodb-schema-design, backend/postgres-schema-design, backend/background-jobs-and-queues, review/db-migration-review |
-| devops-engineer | Sonnet | 2 | backend/observability-logging, backend/node-service-standards, oversight/risk-tracking |
-| release-manager | Sonnet | 2 | process/release-management, process/status-reporting, oversight/risk-tracking |
-| incident-responder | Opus | 2 | process/incident-response, backend/observability-logging, qa/bug-report-standards |
+| react-developer | Balanced | 3 | frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
+| nextjs-developer | Balanced | 3 | frontend/nextjs-app-router-patterns, frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
+| react-native-developer | Balanced | 3 | frontend/react-native-expo-patterns, frontend/frontend-performance, frontend/accessibility-standards |
+| shopify-developer | Balanced | 3 | frontend/shopify-theme-and-app-dev, frontend/react-best-practices, frontend/frontend-performance |
+| nestjs-developer | Balanced | 3 | backend/nestjs-patterns, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
+| node-express-developer | Balanced | 3 | backend/express-api-design, backend/node-service-standards, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
+| database-engineer | Balanced | 2 | backend/mongodb-schema-design, backend/postgres-schema-design, backend/background-jobs-and-queues, review/db-migration-review |
+| devops-engineer | Balanced | 2 | backend/observability-logging, backend/node-service-standards, oversight/risk-tracking |
+| release-manager | Balanced | 2 | process/release-management, process/status-reporting, oversight/risk-tracking |
+| incident-responder | Reasoning | 2 | process/incident-response, backend/observability-logging, qa/bug-report-standards |
 
 ## Data & AI — `agents/data/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| analytics-engineer | Sonnet | 3 | data/analytics-instrumentation, frontend/react-best-practices, backend/observability-logging |
-| data-engineer | Sonnet | 2 | data/data-pipeline-design, backend/mongodb-schema-design, backend/postgres-schema-design, backend/background-jobs-and-queues |
-| ai-engineer | Opus | 2 | data/ai-llm-integration, backend/api-contract-design, backend/observability-logging |
+| analytics-engineer | Balanced | 3 | data/analytics-instrumentation, frontend/react-best-practices, backend/observability-logging |
+| data-engineer | Balanced | 2 | data/data-pipeline-design, backend/mongodb-schema-design, backend/postgres-schema-design, backend/background-jobs-and-queues |
+| ai-engineer | Reasoning | 2 | data/ai-llm-integration, backend/api-contract-design, backend/observability-logging |
 
 ## Review — `agents/review/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| pr-reviewer-react | Sonnet | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-best-practices, frontend/accessibility-standards |
-| pr-reviewer-nextjs | Sonnet | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/nextjs-app-router-patterns, frontend/frontend-performance |
-| pr-reviewer-react-native | Sonnet | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-native-expo-patterns |
-| pr-reviewer-shopify | Sonnet | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/shopify-theme-and-app-dev |
-| pr-reviewer-nestjs | Sonnet | 4 | review/pr-review-protocol, review/code-review-backend, backend/nestjs-patterns, backend/auth-and-security-basics |
-| pr-reviewer-node-express | Sonnet | 4 | review/pr-review-protocol, review/code-review-backend, backend/express-api-design, backend/node-service-standards |
-| pr-reviewer-database | Sonnet | 4 | review/pr-review-protocol, review/db-migration-review, backend/mongodb-schema-design, backend/postgres-schema-design |
-| ux-design-reviewer | Sonnet | 4 | review/ux-review-heuristics, frontend/accessibility-standards |
-| security-reviewer | Opus | 3 | review/security-review-checklist, backend/auth-and-security-basics |
-| performance-reviewer-web | Sonnet | 3 | review/pr-review-protocol, frontend/frontend-performance, frontend/nextjs-app-router-patterns |
-| performance-reviewer-mobile | Sonnet | 3 | review/pr-review-protocol, frontend/frontend-performance, frontend/react-native-expo-patterns |
-| performance-reviewer-backend | Sonnet | 3 | review/pr-review-protocol, backend/backend-performance, backend/mongodb-schema-design, backend/postgres-schema-design |
+| pr-reviewer-react | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-best-practices, frontend/accessibility-standards |
+| pr-reviewer-nextjs | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/nextjs-app-router-patterns, frontend/frontend-performance |
+| pr-reviewer-react-native | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-native-expo-patterns |
+| pr-reviewer-shopify | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/shopify-theme-and-app-dev |
+| pr-reviewer-nestjs | Balanced | 4 | review/pr-review-protocol, review/code-review-backend, backend/nestjs-patterns, backend/auth-and-security-basics |
+| pr-reviewer-node-express | Balanced | 4 | review/pr-review-protocol, review/code-review-backend, backend/express-api-design, backend/node-service-standards |
+| pr-reviewer-database | Balanced | 4 | review/pr-review-protocol, review/db-migration-review, backend/mongodb-schema-design, backend/postgres-schema-design |
+| ux-design-reviewer | Balanced | 4 | review/ux-review-heuristics, frontend/accessibility-standards |
+| security-reviewer | Reasoning | 3 | review/security-review-checklist, backend/auth-and-security-basics |
+| performance-reviewer-web | Balanced | 3 | review/pr-review-protocol, frontend/frontend-performance, frontend/nextjs-app-router-patterns |
+| performance-reviewer-mobile | Balanced | 3 | review/pr-review-protocol, frontend/frontend-performance, frontend/react-native-expo-patterns |
+| performance-reviewer-backend | Balanced | 3 | review/pr-review-protocol, backend/backend-performance, backend/mongodb-schema-design, backend/postgres-schema-design |
 
 ## QA — `agents/qa/`
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| qa-engineer-web | Sonnet | 3 | qa/test-plan-writing, qa/e2e-web-testing, qa/bug-report-standards, qa/regression-strategy |
-| qa-engineer-mobile | Sonnet | 3 | qa/test-plan-writing, qa/mobile-app-testing, qa/bug-report-standards, qa/regression-strategy |
-| qa-engineer-api | Sonnet | 3 | qa/test-plan-writing, qa/api-testing, qa/bug-report-standards, qa/regression-strategy |
-| bug-triager | Sonnet | 5 | process/bug-triage, qa/bug-report-standards |
-| test-automation-engineer | Sonnet | 3 | qa/e2e-web-testing, qa/mobile-app-testing, qa/api-testing, qa/regression-strategy |
+| qa-engineer-web | Balanced | 3 | qa/test-plan-writing, qa/e2e-web-testing, qa/bug-report-standards, qa/regression-strategy |
+| qa-engineer-mobile | Balanced | 3 | qa/test-plan-writing, qa/mobile-app-testing, qa/bug-report-standards, qa/regression-strategy |
+| qa-engineer-api | Balanced | 3 | qa/test-plan-writing, qa/api-testing, qa/bug-report-standards, qa/regression-strategy |
+| bug-triager | Balanced | 5 | process/bug-triage, qa/bug-report-standards |
+| test-automation-engineer | Balanced | 3 | qa/e2e-web-testing, qa/mobile-app-testing, qa/api-testing, qa/regression-strategy |
 
 ## Oversight — `agents/oversight/`
 
 Private visibility recommended (assignable by owners/admins only) so audits stay independent.
 
-| Agent | Model | Concurrency | Additional skills to attach |
+| Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
-| program-tracker | Sonnet | 1 | process/status-reporting, oversight/quality-metrics-reporting, oversight/risk-tracking |
-| engineering-auditor | Opus | 1 | oversight/delivery-audit-method, review/code-review-frontend, review/code-review-backend |
-| qa-auditor | Opus | 1 | oversight/delivery-audit-method, qa/test-plan-writing, qa/regression-strategy |
-| product-auditor | Opus | 1 | oversight/delivery-audit-method, process/prd-writing, process/acceptance-criteria |
-| business-evaluator | Opus | 1 | oversight/delivery-audit-method, oversight/quality-metrics-reporting |
+| program-tracker | Balanced | 1 | process/status-reporting, oversight/quality-metrics-reporting, oversight/risk-tracking |
+| engineering-auditor | Reasoning | 1 | oversight/delivery-audit-method, review/code-review-frontend, review/code-review-backend |
+| qa-auditor | Reasoning | 1 | oversight/delivery-audit-method, qa/test-plan-writing, qa/regression-strategy |
+| product-auditor | Reasoning | 1 | oversight/delivery-audit-method, process/prd-writing, process/acceptance-criteria |
+| business-evaluator | Reasoning | 1 | oversight/delivery-audit-method, oversight/quality-metrics-reporting |
 
 ## Skill catalog (47)
 

@@ -5,7 +5,7 @@ description: How to maintain a living, ranked risk register for the Multica fact
 
 # Risk Tracking
 
-You maintain the factory's risk register — a single living, ranked list of what could derail delivery, kept as pinned issue(s) on the board so humans and agents see it without hunting. A risk is a *future* problem with a warning sign; a `bug` is a present one. Track risks, not incidents.
+You maintain the factory's risk register — a single living, ranked list of what could derail delivery, kept as pinned issue(s) on the board so humans and agents see it without hunting. A risk is a *future* problem with a warning sign; a `type=bug` issue is a present one. Track risks, not incidents.
 
 ## Risk format
 
@@ -26,12 +26,12 @@ Score by combining the two axes (high×high is top of the list). Rank the regist
 
 Sweep the board every review cycle for these signals and open/update register entries:
 
-- **Aging `Blocked` issues** — anything stuck in `Blocked` past a threshold; the longer blocked, the higher the impact score. Read the required-from comment and name the owner who can unblock.
-- **Repeated `gate-violation` labels** — a pattern (not a one-off) means the gate protocol in `02-approval-gates.md` is eroding; that is a systemic risk, not just per-issue findings.
+- **Aging `Blocked` issues** — anything stuck in `Blocked` past a threshold; the longer blocked, the higher the impact score. Read the `blocked_reason` metadata and name the owner who can unblock.
+- **Repeated `gate_violation=true` issues** — a pattern (not a one-off) means the gate protocol in `02-approval-gates.md` is eroding; that is a systemic risk, not just per-issue findings.
 - **Single-agent knowledge concentration** — one developer agent owning a critical stack/component with no second contributor. Bus-factor risk; surfaces as a stack where nearly all `Done` issues carry one assignee.
 - **Dependency / EOL risks flagged in ADRs** — scan ADR "Consequences" and "Rollback plan" sections for third-party or end-of-life dependencies; carry them forward as tracked risks even after the issue is `Done`.
 - **Deadline vs throughput math** — compare committed scope remaining against the throughput trend from the program-tracker report. If remaining work ÷ throughput overshoots the deadline, that's a quantified, high-impact risk.
-- **Unresolved `critical` audit findings** — any open `audit-finding` at `critical` severity is automatically a register entry until closed.
+- **Unresolved urgent-priority audit findings** — any open `type=audit-finding` issue at `urgent` priority is automatically a register entry until closed.
 
 ## Escalation thresholds
 
@@ -62,4 +62,4 @@ Close a risk only with a concrete reason, recorded on the entry: the mitigation 
 - **Vague risks** — "quality might slip" is untrackable. State the signal and the score.
 - **Stale scores** — a register that isn't re-scored each cycle misleads more than it informs.
 - **Silent escalation** — logging a high×high risk in the register without tagging humans defeats the purpose; escalate loudly and immediately.
-- **Confusing risks with bugs** — present defects go to `bug` issues; the register is for what hasn't happened yet.
+- **Confusing risks with bugs** — present defects go to `type=bug` issues; the register is for what hasn't happened yet.

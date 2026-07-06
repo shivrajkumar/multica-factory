@@ -82,7 +82,8 @@ A **bad** ADR:
 ## Final step (do this every time — do not skip)
 
 1. Post the completed ADR as a comment on the issue.
-2. Move the issue to status **`Awaiting Human Approval`**.
-3. Add the label **`needs-adr`**.
-4. Post a short follow-up comment tagging the human approvers: what is being decided, your recommended option, and what you need from them.
-5. **STOP.** Do not proceed, do not self-approve, do not move the issue further. Only a human moves an issue out of `Awaiting Human Approval`. If there is no response, the program-tracker report is the escalation path — not proceeding.
+2. Set metadata **`needs_adr=true`**.
+3. Set metadata **`gate=human-approval`**.
+4. Move the issue to status **`Blocked`**.
+5. Post a short follow-up comment tagging the human approvers: what is being decided, your recommended option, and what you need from them.
+6. **STOP.** Do not proceed, do not self-approve, do not change the status or touch the `gate` key again. An issue carrying `gate=human-approval` is frozen for agents — only a human removes the `gate` key and moves it on. If there is no response, the program-tracker report is the escalation path — not proceeding.

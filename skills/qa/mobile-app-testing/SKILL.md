@@ -1,6 +1,6 @@
 ---
 name: mobile-app-testing
-description: Testing React Native/Expo apps — component tests with React Native Testing Library, e2e flows with Maestro, an iOS+Android device matrix, the mobile-specific checklist (cold start, offline, permissions, deep links, keyboard, orientation, OTA), and simulator/emulator evidence capture. Use when testing a mobile-react-native feature.
+description: Testing React Native/Expo apps — component tests with React Native Testing Library, e2e flows with Maestro, an iOS+Android device matrix, the mobile-specific checklist (cold start, offline, permissions, deep links, keyboard, orientation, OTA), and simulator/emulator evidence capture. Use when testing a `stack=mobile-react-native` feature.
 ---
 
 # Mobile App Testing (React Native / Expo)
@@ -78,4 +78,4 @@ Attach these to the issue (QA evidence) and to any bug filed. A mobile bug repor
 
 ## Final step
 
-Run the matrix, capture evidence per case, file failures with correct severity, and attach recordings/screenshots to the issue before advancing it toward `Done`.
+Run the matrix, capture evidence per case, file failures with correct priority, and attach recordings/screenshots to the issue before advancing it toward `Done`.

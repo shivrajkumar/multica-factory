@@ -1,6 +1,6 @@
 ---
 name: bug-report-standards
-description: How to file a bug that a developer can act on immediately — the exact board bug template, the critical/major/minor severity rubric, reproduce-twice discipline, mandatory evidence, one-bug-per-issue, dedupe-first, and a neutral factual tone. Use whenever QA, a reviewer, or an auditor files a bug.
+description: How to file a bug that a developer can act on immediately — the exact board bug template, the urgent/high/low priority rubric, reproduce-twice discipline, mandatory evidence, one-bug-per-issue, dedupe-first, and a neutral factual tone. Use whenever QA, a reviewer, or an auditor files a bug.
 ---
 
 # Bug Report Standards
@@ -23,16 +23,16 @@ File the issue with exactly the board bug template:
 ## Steps to reproduce
 ## Expected / Actual
 ## Environment & evidence (logs, screenshots)
-## Severity: critical | major | minor
+Priority: urgent | high | low
 ```
 
 - **Summary** — one line: what's broken and where. "Checkout: applying a valid coupon returns 500" — not "checkout broken".
 - **Steps to reproduce** — numbered, deterministic, from a known starting state. Include the exact input/data used.
 - **Expected / Actual** — expected quotes the acceptance criterion or documented contract where one exists; actual states what happened, observably.
 - **Environment & evidence** — see below. **Mandatory.**
-- **Severity** — from the rubric below.
+- **Priority** — from the rubric below.
 
-Also add: the **work-type label `bug`**, the matching **severity label** (`critical`/`major`/`minor`), the relevant **stack routing label** (`mobile-react-native`, `backend-nestjs`, …), and a **link to the originating issue/PR** the bug was found against.
+Also set metadata **`type=bug`**, the matching **priority** (`urgent`/`high`/`low`), the relevant **`stack`** routing (`stack=mobile-react-native`, `stack=backend-nestjs`, …), and **link the originating issue/PR** the bug was found against.
 
 ## Evidence is mandatory
 
@@ -43,17 +43,17 @@ No evidence, not a valid report. Attach whatever proves it:
 - **Request/response capture** — for API bugs, the exact request (method, path, headers sans secrets, body) and the full response (status + body).
 - **Environment** — app version / commit SHA, browser+version or device+OS, environment (local/staging/prod), user role, feature flags.
 
-## Severity rubric
+## Priority rubric
 
 Assign against user/business impact, not how annoyed you are:
 
-**`critical`** — data loss or corruption; a security hole; a **critical flow blocked** (checkout, auth, payments) with no workaround; a crash on a common path. Ship-stopper. Blocks `Done` (Definition of Done forbids open `critical`).
+**`urgent`** — data loss or corruption; a security hole; a **critical flow blocked** (checkout, auth, payments) with no workaround; a crash on a common path. Ship-stopper. Blocks `Done` (Definition of Done forbids open `urgent`).
 > e.g. Payment charges the card but the order isn't created. Any user can read another user's data. App crashes on cold start for all Android users.
 
-**`major`** — a feature is broken but a **workaround exists**, or it hits a meaningful subset of users/inputs. Serious, not a full stopper. Also blocks `Done`.
+**`high`** — a feature is broken but a **workaround exists**, or it hits a meaningful subset of users/inputs. Serious, not a full stopper. Also blocks `Done`.
 > e.g. Coupon codes fail, but users can still check out at full price. Export works on desktop but not tablet. Search misses results with apostrophes.
 
-**`minor`** — cosmetic, or an edge case with negligible impact. Should be fixed, doesn't block release.
+**`low`** — cosmetic, or an edge case with negligible impact. Should be fixed, doesn't block release.
 > e.g. Button 2px misaligned. Tooltip typo. Error copy slightly off on an unlikely input.
 
 When genuinely between two levels, pick the higher and say why in the report.
@@ -68,10 +68,10 @@ State what happened and what was expected. No blame ("dev clearly didn't test"),
 - "Doesn't work" with no steps, no evidence.
 - Several bugs crammed into one issue.
 - A new issue for something already filed.
-- Severity inflated to force attention, or deflated to avoid blocking a release.
+- Priority inflated to force attention, or deflated to avoid blocking a release.
 - Missing environment (which version? which device?) so the dev can't reproduce.
 - Editorializing about who's at fault.
 
 ## Final step
 
-Post the issue with the template filled, labels applied, evidence attached, and the originating issue/PR linked. Set status to `Backlog` (or per your team's triage flow) and, for `critical`/`major` found during QA of an in-flight issue, comment on that issue so it cannot reach `Done` with the bug open.
+Post the issue with the template filled, metadata set, evidence attached, and the originating issue/PR linked. Set status to `Backlog` (or per your team's triage flow) and, for `urgent`/`high` found during QA of an in-flight issue, comment on that issue so it cannot reach `Done` with the bug open.

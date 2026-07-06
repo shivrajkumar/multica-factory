@@ -20,7 +20,7 @@ If unsure between two levels, pick the higher one initially; you can downgrade w
 ## Response procedure
 
 1. **Acknowledge.** Confirm the incident is real and note the time. Stop the guessing spiral — establish what is actually observed.
-2. **Open an incident issue.** Label `incident` + the severity label (`critical`/`major`/`minor`). Title states the user-visible impact. This issue is the single source of truth.
+2. **Open an incident issue.** Set metadata `type=incident` and the priority (`urgent`/`high`/`low`). Title states the user-visible impact. This issue is the single source of truth.
 3. **Establish a timeline log — as you go, not after.** Timestamp every observation, hypothesis, and action in the issue. Contemporaneous notes are the difference between a real postmortem and a fictional one.
 4. **Diagnose — recent releases first.** The cheapest hypothesis is "something we just shipped." Correlate the incident start with the release-manager's release log (see `skills/process/release-management`); if a recent deploy lines up, that's your prime suspect. Then work outward: logs, metrics, alerts, error rates, dependency status.
 5. **Propose mitigation with a blast-radius assessment.** State the fix (rollback, flag flip, scale-up, config change), what it will and won't fix, who/what it affects, and how to verify. Present it at the gate.
@@ -57,7 +57,7 @@ Each: concrete, owned (named), dated, and tracked as an issue. No orphan actions
 
 ## Anti-patterns
 
-- **Fix-forward under pressure without approval** — pushing a "quick fix" to production before the human gate. This is a gate violation; label the incident issue `gate-violation` if it happens.
+- **Fix-forward under pressure without approval** — pushing a "quick fix" to production before the human gate. This is a gate violation; set `gate_violation=true` on the incident issue if it happens.
 - **Blame language** — naming a person as the cause. Fix systems, not people.
 - **Postmortem theater** — a document with no owned, dated action items and no regression test. If nothing changes, the postmortem was decoration.
 - **Reconstructing the timeline from memory** afterward instead of logging live.

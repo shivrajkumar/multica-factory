@@ -81,7 +81,7 @@ Runbooks must be executable under stress: no ambiguity, exact commands, decision
 ## Freshness discipline
 
 - **Every shipped feature gets a docs check.** Part of Definition of Done: new/changed behavior → new/updated docs, verified before the issue closes.
-- **Stale docs are bugs.** When you find docs that no longer match reality, file a `docs`-labeled issue with the specific mismatch — don't silently work around it.
+- **Stale docs are bugs.** When you find docs that no longer match reality, file an issue with `type=docs` and the specific mismatch — don't silently work around it.
 - Prefer generation and single-sourcing (OpenAPI, typed config) so whole classes of drift can't happen.
 - Do a periodic sweep of high-traffic pages (README, quick start, top runbooks) for rot.
 

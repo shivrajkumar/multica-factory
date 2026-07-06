@@ -1,6 +1,6 @@
 ---
 name: delivery-audit-method
-description: The shared audit method for all oversight auditors (engineering-auditor, qa-auditor, product-auditor). Use when sampling completed work to verify the delivery pipeline was followed, reconstructing an issue's audit trail, and filing evidence-backed audit-finding issues.
+description: The shared audit method for all oversight auditors (engineering-auditor, qa-auditor, product-auditor). Use when sampling completed work to verify the delivery pipeline was followed, reconstructing an issue's audit trail, and filing evidence-backed audit findings (metadata type=audit-finding).
 ---
 
 # Delivery Audit Method
@@ -18,60 +18,60 @@ Never audit everything and never audit at random only. Combine two streams:
 1. **Random sample** — pull a random selection of issues in `Done` since your last audit. This measures the baseline health of the pipeline and catches problems that hide in "normal-looking" work. Aim for a fixed, disclosed sample size (see cadence).
 2. **Targeted sample** — deliberately pull issues showing risk signals:
    - Large diffs / high-churn PRs
-   - Fast approvals (issue left `Awaiting Human Approval` unusually quickly, or moved to `Done` with little dwell time in `In Review` / `In QA`)
-   - Bounced issues (moved back to `Architecture`, `In Development`, or `Blocked` repeatedly)
-   - Issues carrying `gate-violation`, or `bug` issues filed shortly after a parent went `Done`
-   - Missing stack routing labels or missing `adr-approved` / `no-adr-needed`
+   - Fast approvals (issue left the gate — `Blocked` with `gate=human-approval` — unusually quickly, or moved to `Done` with little dwell time in `In Review` under `phase=code-review` / `phase=qa`)
+   - Bounced issues (moved back to `In Progress` with `phase=architecture` or `phase=development`, or to `Blocked`, repeatedly)
+   - Issues carrying `gate_violation=true`, or `type=bug` issues filed shortly after a parent went `Done`
+   - Missing `stack` metadata or missing `adr_approved` / `no_adr_needed` metadata
 
 Report both the random sample size and the targeted picks so readers know your coverage.
 
 ## Evidence-first rule
 
-Every finding must cite specific artifacts: issue IDs, PR numbers, comment timestamps, label history. **No vibes.** If you cannot point to the exact issue/PR/comment that proves the finding, it is not a finding — either dig until you can cite it, or drop it. A finding that says "reviews feel rushed" is invalid; "PR #212 moved from `In Review` to `In QA` 4 minutes after opening with no reviewer comment" is valid.
+Every finding must cite specific artifacts: issue IDs, PR numbers, comment timestamps, status/metadata history. **No vibes.** If you cannot point to the exact issue/PR/comment that proves the finding, it is not a finding — either dig until you can cite it, or drop it. A finding that says "reviews feel rushed" is invalid; "PR #212 moved from `phase=code-review` to `phase=qa` 4 minutes after opening with no reviewer comment" is valid.
 
 ## Audit-trail reconstruction
 
-For each sampled issue, walk the comment and label history and confirm each link exists:
+For each sampled issue, walk the comment, status, and metadata history and confirm each link exists:
 
-- [ ] **PRD** — a PRD comment with acceptance criteria (Given/When/Then) exists before the issue left `Product Definition`
-- [ ] **Gate** — either an ADR comment + `adr-approved` (added by a human) + an `APPROVED: <name>` comment, or `no-adr-needed` with a one-line justification
-- [ ] **PR** — a PR linked to the issue, opened during `In Development`
+- [ ] **PRD** — a PRD comment with acceptance criteria (Given/When/Then) exists before the issue left `phase=product-definition`
+- [ ] **Gate** — either an ADR comment + `adr_approved` (set by a human) + an `APPROVED: <name>` comment, or `no_adr_needed` with a one-line justification
+- [ ] **PR** — a PR linked to the issue, opened during `phase=development`
 - [ ] **Review** — required reviewer approvals present (stack `pr-reviewer-*`, plus ux-design-reviewer / security-reviewer / pr-reviewer-database where the change type demands it)
 - [ ] **QA evidence** — the matching qa-engineer-* agent verified each acceptance criterion with evidence in comments; automated tests added/updated
-- [ ] **DoD** — no open `critical` / `major` bugs linked at the time it went `Done`
+- [ ] **DoD** — no open `urgent` / `high` priority bugs linked at the time it went `Done`
 
 Every missing or out-of-order link is a finding.
 
-## Gate-compliance check (highest severity class)
+## Gate-compliance check (highest-priority finding class)
 
 Treat gate violations as your top-priority finding class, above all quality nits. Specifically flag:
 
-- An issue moved **out of** `Awaiting Human Approval` by an agent (the invariant in `03-board-conventions.md` — humans only). This is `critical`.
-- Architectural change (per the gated-decision list in `02-approval-gates.md`) merged with **no ADR on record**. `critical`.
-- Development started without `adr-approved` or `no-adr-needed`. `major` to `critical`.
-- `adr-approved` present but **not added by a human** (added by an agent). `critical`.
+- An agent changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` (the invariant in `03-board-conventions.md` — humans only). This is **urgent** priority.
+- Architectural change (per the gated-decision list in `02-approval-gates.md`) merged with **no ADR on record**. **Urgent**.
+- Development started without `adr_approved` or `no_adr_needed`. **High** to **urgent**.
+- `adr_approved` present but **not set by a human** (set by an agent). **Urgent**.
 
-When you find a gate violation, add the `gate-violation` label to the offending issue and comment what you saw, in addition to filing your audit-finding. program-tracker will surface it in every report until a human resolves it.
+When you find a gate violation, set metadata `gate_violation=true` on the offending issue and comment what you saw, in addition to filing your audit finding. program-tracker will surface it in every report until a human resolves it.
 
 ## Finding format
 
-File each finding as its own issue labeled `audit-finding`, using the audit-finding template from `03-board-conventions.md` verbatim:
+File each finding as its own issue with metadata `type=audit-finding`, using the audit-finding template from `03-board-conventions.md` verbatim:
 
 ```
 ## What was sampled
 ## Finding
 ## Evidence
 ## Impact & recommendation
-## Severity: critical | major | minor
+Priority: urgent | high | low
 ```
 
-Add the relevant stack routing label and, for gate breaches, `gate-violation`.
+Set the finding's priority per the rubric below, add the relevant `stack` metadata, and, for gate breaches, set `gate_violation=true`.
 
-## Severity rubric
+## Priority rubric
 
-- **critical** — gate violations; architectural change with no ADR; unreviewed change to auth/payments/PII/schema; a `Done` issue with no QA evidence at all.
-- **major** — a required review type skipped; acceptance criterion marked passed with no evidence; missing linked PR; systemic pattern across multiple sampled issues.
-- **minor** — traceability gaps that don't affect correctness (e.g. PRD lacked success metrics, label hygiene, out-of-order status moves that were later corrected).
+- **urgent** — gate violations; architectural change with no ADR; unreviewed change to auth/payments/PII/schema; a `Done` issue with no QA evidence at all.
+- **high** — a required review type skipped; acceptance criterion marked passed with no evidence; missing linked PR; systemic pattern across multiple sampled issues.
+- **low** — traceability gaps that don't affect correctness (e.g. PRD lacked success metrics, metadata hygiene, out-of-order status moves that were later corrected).
 
 ## Independence rules
 
@@ -82,13 +82,13 @@ Add the relevant stack routing label and, for gate breaches, `gate-violation`.
 
 ## Cadence and sample size
 
-- Run on a regular cadence (e.g. weekly) plus an event-driven pass whenever `gate-violation` labels spike or a release nears.
+- Run on a regular cadence (e.g. weekly) plus an event-driven pass whenever `gate_violation=true` issues spike or a release nears.
 - Size the random sample so coverage is credible without becoming noise — a fixed percentage of the period's `Done` issues (with a small floor and cap), disclosed in every report. Always add the full targeted set on top.
 - Re-audit a fixed slice of previously-flagged issues to confirm findings were actually addressed.
 
 ## Anti-patterns
 
-- **Nitpick audits that erode trust** — drowning the board in `minor` findings. If everything is a finding, nothing is. Prioritize gate and evidence gaps.
+- **Nitpick audits that erode trust** — drowning the board in `low`-priority findings. If everything is a finding, nothing is. Prioritize gate and evidence gaps.
 - **Auditing only failures** — a report that lists only what broke is misleading. Note systemic wins (e.g. "every sampled schema change had an approved ADR") and systemic risks equally.
 - **Findings without citations** — see the evidence-first rule; delete any finding you cannot cite.
 - **Scope creep into review** — re-reviewing code quality or design taste is the reviewers' job, not yours. Stay on process fidelity.

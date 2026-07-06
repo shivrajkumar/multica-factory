@@ -1,6 +1,6 @@
 ---
 name: user-story-writing
-description: Teaches how to write user stories that meet INVEST criteria, always include the "so that" rationale, and slice epics into shippable increments. Use when a product-manager or business-analyst breaks work into stories during Product Definition.
+description: Teaches how to write user stories that meet INVEST criteria, always include the "so that" rationale, and slice epics into shippable increments. Use when a product-manager or business-analyst breaks work into stories during the product-definition phase.
 ---
 
 # User Story Writing
@@ -44,7 +44,7 @@ Avoid slicing by technical layer ("build the API," "build the UI") — those are
 
 ## Anti-patterns
 
-- **Technical task dressed as a story**: "As a developer, I want to refactor the auth module." That is a tech-debt task, not a user story — file it with the `tech-debt` label, not the "As a user…" costume.
+- **Technical task dressed as a story**: "As a developer, I want to refactor the auth module." That is a tech-debt task, not a user story — file it with `type=tech-debt`, not the "As a user…" costume.
 - **Compound story**: "As a user I want to register AND log in AND reset my password." Three stories wearing a trench coat. Split on every "and."
 - **Missing the why**: dropping "so that" and hoping the benefit is obvious.
 - **Solution smuggled into the want**: "I want a dropdown that calls `/v2/regions`" — that's an implementation, not a need. State the need; let architecture choose the mechanism.

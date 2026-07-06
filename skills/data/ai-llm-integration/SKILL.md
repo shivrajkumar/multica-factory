@@ -1,16 +1,17 @@
 ---
 name: ai-llm-integration
-description: Building LLM features with Anthropic Claude as default — model selection, versioned prompts, tool use/structured outputs, RAG, evals as a hard requirement, streaming UX, cost/latency, safety, privacy, and observability. Use when adding or reviewing any AI/LLM feature (chat, extraction, RAG, agents, structured generation).
+description: Building LLM features provider-agnostically — model selection by capability tier, versioned prompts, tool use/structured outputs, RAG, evals as a hard requirement, streaming UX, cost/latency, safety, privacy, and observability. Use when adding or reviewing any AI/LLM feature (chat, extraction, RAG, agents, structured generation).
 ---
 
 # AI / LLM Integration
 
-Apply when building or reviewing any LLM-backed feature. Default provider is **Anthropic Claude**. The core discipline: an LLM feature without evals is untested code — treat missing evals like missing tests, and never ship one.
+Apply when building or reviewing any LLM-backed feature. This skill is **provider-agnostic**: everything here applies whether the team uses Anthropic, OpenAI, Google, or another provider. The project's ADR names the provider (choosing or changing it is a gated architecture decision); your job is to use whichever is approved well. The core discipline: an LLM feature without evals is untested code — treat missing evals like missing tests, and never ship one.
 
 ## Model selection
 
-- Current models: **Opus 4.8** `claude-opus-4-8` (hardest reasoning), **Sonnet 5** `claude-sonnet-5` (balanced default), **Haiku 4.5** `claude-haiku-4-5-20251001` (fast/cheap). Default to the latest generation.
-- Pick the **smallest model that meets the quality bar** — validate against your eval set, not vibes. Start smaller, upgrade only if evals demand it.
+- Think in **capability tiers**, not brand names. Every major provider ships three: a **reasoning tier** (hardest problems — e.g. Claude Opus, GPT reasoning models, Gemini Ultra), a **balanced tier** (the default — e.g. Claude Sonnet, GPT standard, Gemini Pro), and a **fast/cheap tier** (high-volume, simple tasks — e.g. Claude Haiku, GPT mini, Gemini Flash). Check the provider's current model list at build time — names and generations change; the tier structure doesn't.
+- Pick the **smallest tier that meets the quality bar** — validate against your eval set, not vibes. Start smaller, upgrade only if evals demand it.
+- Wrap the provider SDK behind a **thin internal client interface** (one module owns model ids, retries, and telemetry) so swapping providers is a config + adapter change, not a codebase sweep.
 - Pin explicit model ids in config; never rely on an implicit "latest" alias in production. **Document the choice** (which model, why, what quality bar it passed) next to the feature.
 - Consider a **tiered** approach: cheap model for the common path, escalate to a stronger model on low confidence / hard cases.
 

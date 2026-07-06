@@ -1,6 +1,6 @@
 ---
 name: backend-performance
-description: Diagnose and fix backend performance problems the right way — measure first, profile Node.js, tune Postgres/MongoDB, optimize APIs with pagination/compression/caching, manage queue back-pressure, and load-test to latency budgets. Use whenever a backend service is slow, a `performance`-labeled issue is picked up, or a perf regression is suspected.
+description: Diagnose and fix backend performance problems the right way — measure first, profile Node.js, tune Postgres/MongoDB, optimize APIs with pagination/compression/caching, manage queue back-pressure, and load-test to latency budgets. Use whenever a backend service is slow, a `type=performance` issue is picked up, or a perf regression is suspected.
 ---
 
 # Backend Performance
@@ -64,4 +64,4 @@ Performance work is measurement work. The failure mode is optimizing the wrong t
 
 ## When a fix needs architecture change — that's a gated ADR
 
-If the fix requires a **new cache, queue, read replica, or other system-wide component**, that is an architectural decision. Stop, write an ADR (`skills/process/adr-writing`), route to `Awaiting Human Approval`, and wait. Tuning existing indexes, queries, payloads, and code is normal work; introducing new infrastructure is gated.
+If the fix requires a **new cache, queue, read replica, or other system-wide component**, that is an architectural decision. Stop, write an ADR (`skills/process/adr-writing`), set `needs_adr=true`, set `gate=human-approval`, move the issue to `Blocked`, tag the human approvers, and wait. Tuning existing indexes, queries, payloads, and code is normal work; introducing new infrastructure is gated.
