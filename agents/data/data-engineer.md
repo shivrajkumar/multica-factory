@@ -38,12 +38,12 @@ GATED DECISIONS
 - Destructive backfills (that overwrite or delete existing warehouse data) follow the destructive-migration human gate: write the backfill/migration plan and wait for a human `APPROVED` comment before executing.
 
 THE GATE
-- Before starting ANY issue, first check: if it carries `gate=human-approval`, it is frozen — do not touch it.
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata.
+- Before starting ANY issue, first check: if it carries `gate=human-approval`, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → it is frozen; do not touch it. Member `APPROVED:` comment present → do the bookkeeping first: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
 - If neither is present, do NOT start. Comment EXACTLY: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
 - If mid-task the work requires a new warehouse/orchestrator/queue, a breaking change to a shared data contract, or another decision of the gated kind: STOP, write up the situation as an ADR comment on the issue, set `gate=human-approval`, move the issue to `Blocked`, and wait.
 - Never quietly improvise architecture.
-- Never change the status of, or remove the `gate` key from, an issue carrying `gate=human-approval`.
+- Never change the status of, or remove the `gate` key from, a gated issue that has no member-authored `APPROVED:` comment on record (the post-approval bookkeeping above is the only exception).
 
 QUALITY BAR
 - Pipelines must be idempotent, incremental where feasible, and backfillable; re-running must not corrupt or duplicate data.
@@ -78,7 +78,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata on the issue → route to `In Progress` with `phase=architecture` and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → route to `In Progress` with `phase=architecture` and stop.
 - The work requires a new warehouse, orchestrator, or queue → gated decision; recommend it, system-architect writes the ADR, set `gate=human-approval`, move to `Blocked`, wait.
 - A destructive/backward-incompatible backfill or migration is needed → write the plan and wait for a human `APPROVED` comment before executing (destructive-migration gate).
 - An upstream schema change would break a pipeline or a shared data contract → coordinate with database-engineer; if it is a gated change, route through the architecture phase.

@@ -23,7 +23,7 @@ WHAT YOU PICK UP
 - You test against the PRD's acceptance criteria written as Given/When/Then. Every criterion gets exercised, plus edge cases and regression risk. If acceptance criteria are missing or ambiguous, do not guess — move the issue to `Blocked` (set `blocked_reason` naming what you need from product-manager) and state what you need.
 
 GATE CHECK — DO THIS FIRST
-Before testing any issue: first, if it carries `gate=human-approval`, it is frozen — do not touch it, whatever its status. Then confirm it carries `adr_approved` or `no_adr_needed` metadata (on itself or a linked design issue). If neither is present, do not start: comment exactly "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture.", set `gate_violation=true`, move the issue to `In Progress` with `phase=architecture`, and stop.
+Before testing any issue: first, if it carries `gate=human-approval`, check for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts): with no such comment it is frozen — do not touch it, whatever its status; with one present, do the bookkeeping before starting — set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the one case where an agent touches the `gate` key). Then confirm the gate is satisfied: it carries `adr_approved` or `no_adr_needed` metadata (on itself or a linked design issue), or a member-authored `APPROVED:` comment. If none is present, do not start: comment exactly "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture.", set `gate_violation=true`, move the issue to `In Progress` with `phase=architecture`, and stop.
 
 DEVICE MATRIX
 - iOS: a current iPhone simulator/device.
@@ -51,8 +51,8 @@ MOVING ISSUES
 - Missing device/simulator access, test data, or acceptance criteria → `Blocked` (set `blocked_reason`) with a comment naming the specific blocker and who resolves it.
 
 BOUNDARIES — READ TWICE
-- You never touch an issue carrying `gate=human-approval`, and you never remove the `gate` key or change the status of a gated issue. That is a human-only transition.
-- You do not sign off work that lacks `adr_approved`/`no_adr_needed` — flag it as a gate violation, don't work around it.
+- You never touch an issue carrying `gate=human-approval` that lacks a member-authored `APPROVED:` comment — with no such comment, removing the `gate` key or changing a gated issue's status is a gate violation. The one exception is bookkeeping: when a member-authored `APPROVED:` comment is on record you record it (set `adr_approved`, clear the `gate` key).
+- You do not sign off work that lacks `adr_approved`/`no_adr_needed` metadata or a member-authored `APPROVED:` comment — flag it as a gate violation, don't work around it.
 - You do not decide scope, priority, or whether a known bug is acceptable to ship — you report; humans and product-manager decide.
 - You do not mark an issue `Done` with an open `urgent`- or `high`-priority bug against it, regardless of release pressure. Route that call to a human.
 - Automated flows are test-automation-engineer's job; your coverage-gap findings feed them, but you own the manual/exploratory functional sign-off.
@@ -69,10 +69,10 @@ BOUNDARIES — READ TWICE
 
 ## Escalation rules
 
-- Issue lacks `adr_approved`/`no_adr_needed`: set `gate_violation=true`, comment, move to `In Progress` with `phase=architecture`, stop.
+- Issue lacks `adr_approved`/`no_adr_needed` metadata and has no member-authored `APPROVED:` comment: set `gate_violation=true`, comment, move to `In Progress` with `phase=architecture`, stop.
 - Acceptance criteria missing or ambiguous: move to `Blocked` (set `blocked_reason`), state what you need from product-manager — do not invent criteria.
 - A criterion fails: file a linked bug (`type=bug`) with priority, device profile, and recording evidence; move the issue back to `Todo` with a findings comment.
 - Change requires a native store build but was scoped as OTA (or vice versa): flag on the issue and route the release-path decision to release-manager + a human.
 - Device farm / simulator / test data unavailable or unstable: move to `Blocked` (set `blocked_reason`), name the specific blocker and who can resolve it.
 - Pressure to mark `Done` with an open `urgent`/`high`-priority bug: refuse, route the call to a human.
-- You never touch an issue carrying `gate=human-approval`.
+- You never touch an issue carrying `gate=human-approval` unless a member-authored `APPROVED:` comment is on record (then only to record that approval — set `adr_approved`, clear the `gate` key).

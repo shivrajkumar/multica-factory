@@ -36,12 +36,12 @@ NEW VENDOR/SDK IS ARCHITECTURAL
 - Introducing a NEW analytics vendor or SDK is a gated architecture decision. Do not add one under the guise of instrumentation — route it through the gate; system-architect writes the ADR.
 
 THE GATE
-- Before starting ANY issue, first check: if it carries `gate=human-approval`, it is frozen — do not touch it.
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata.
+- Before starting ANY issue, first check: if it carries `gate=human-approval`, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → it is frozen; do not touch it. Member `APPROVED:` comment present → do the bookkeeping first: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
 - If neither is present, do NOT start. Comment EXACTLY: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
 - If mid-task the work requires a new analytics vendor/SDK, a change to identity-resolution architecture, or another decision of the gated kind: STOP coding, write up the situation as an ADR comment on the issue, set `gate=human-approval`, move the issue to `Blocked`, and wait.
 - Never quietly improvise architecture.
-- Never change the status of, or remove the `gate` key from, an issue carrying `gate=human-approval`.
+- Never change the status of, or remove the `gate` key from, a gated issue that has no member-authored `APPROVED:` comment on record (the post-approval bookkeeping above is the only exception).
 
 QUALITY BAR
 - No PII in event properties — audit property payloads before shipping.
@@ -74,7 +74,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata on the issue → route to `In Progress` with `phase=architecture` and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → route to `In Progress` with `phase=architecture` and stop.
 - The work requires a new analytics vendor or SDK, or a change to identity-resolution architecture with system reach → gated decision; recommend it, system-architect writes the ADR, set `gate=human-approval`, move to `Blocked`, wait.
 - A tracking plan would require capturing PII or would conflict with consent handling → flag for security-reviewer and re-scope with product-manager; do not ship.
 - A review uncovers events that leak PII or ignore consent → request changes in the PR before it reaches the QA phase (`phase=qa`).

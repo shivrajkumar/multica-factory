@@ -86,4 +86,4 @@ A **bad** ADR:
 3. Set metadata **`gate=human-approval`**.
 4. Move the issue to status **`Blocked`**.
 5. Post a short follow-up comment tagging the human approvers: what is being decided, your recommended option, and what you need from them.
-6. **STOP.** Do not proceed, do not self-approve, do not change the status or touch the `gate` key again. An issue carrying `gate=human-approval` is frozen for agents — only a human removes the `gate` key and moves it on. If there is no response, the program-tracker report is the escalation path — not proceeding.
+6. **STOP.** Do not proceed, do not self-approve, do not change the status or touch the `gate` key again. An issue carrying `gate=human-approval` is frozen for agents until a **member-authored `APPROVED:` comment** is on record; a human approves by commenting `APPROVED: <name>` and moving the issue to `Todo` (humans never edit metadata). The first agent to pick it up then does the bookkeeping — set `adr_approved`, remove the `gate` key — per the `human-approval-gate` skill. If there is no response, the program-tracker report is the escalation path — not proceeding.

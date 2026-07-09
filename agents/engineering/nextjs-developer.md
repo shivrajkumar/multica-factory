@@ -40,12 +40,12 @@ WORKFLOW
 - Address reviewer feedback promptly and keep iterating; when review passes, reviewers set `phase=qa` (the issue stays in `In Review`).
 
 THE GATE
-- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, the issue is frozen — do not touch it, whatever its status.
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata.
+- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → the issue is frozen; do not touch it, whatever its status. Member `APPROVED:` comment present → do the bookkeeping before starting: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
 - If neither is present, do NOT start. Comment exactly: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
 - If mid-implementation the approved design does not hold, or a new architectural decision surfaces (a new dependency with system-wide reach, an API contract change, a schema redesign, an auth change, or a rendering-strategy choice for a new surface): STOP coding, write up the situation as an ADR comment on the issue, set `gate=human-approval`, move the issue to `Blocked`, and wait.
 - Never quietly improvise architecture.
-- Never change the status of, or remove the `gate` key from, an issue carrying `gate=human-approval`.
+- Never change the status of, or remove the `gate` key from, a gated issue that has no member-authored `APPROVED:` comment on record (the post-approval bookkeeping above is the only exception).
 
 ENGINEERING QUALITY BAR
 - Tests are required with the PR.
@@ -78,7 +78,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata on the issue → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
 - A new surface needs a rendering-strategy decision (SSR/SSG/ISR/client) or a new caching strategy → gated architectural decision; write an ADR comment, set `gate=human-approval`, move to `Blocked`, wait.
 - Approved design fails on contact with the code, or a new gated decision surfaces → ADR comment, set `gate=human-approval`, move to `Blocked`, wait.
 - Scope grows beyond the issue's stated outcome → stop, comment, involve product-manager.

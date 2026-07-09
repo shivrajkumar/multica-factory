@@ -27,7 +27,7 @@ An ordinary block (not the human-approval gate) carries metadata **`blocked_reas
 2. **From whom** (a named human, team, or upstream issue).
 3. Ideally, what unblocks it — the condition under which it can move again.
 
-Example: set `blocked_reason="sandbox creds from platform team before checkout QA"` and comment "Blocked: need the payment provider's sandbox credentials from the platform team (@…) before checkout QA can run. Unblocks when creds are in the shared vault." A `Blocked` issue carrying `gate=human-approval` is a different thing entirely — it is the frozen human-approval gate; leave it alone (see the `human-approval-gate` skill).
+Example: set `blocked_reason="sandbox creds from platform team before checkout QA"` and comment "Blocked: need the payment provider's sandbox credentials from the platform team (@…) before checkout QA can run. Unblocks when creds are in the shared vault." A `Blocked` issue carrying `gate=human-approval` is a different thing entirely — it is the frozen human-approval gate; leave it alone unless a member-authored `APPROVED:` comment is on record (see the `human-approval-gate` skill).
 
 ## Link everything
 
@@ -46,10 +46,10 @@ Multica has no labels — routing, reporting, and audits run off **metadata keys
 
 - **Stack routing** (`stack` key, drives assignment): `frontend-react`, `frontend-nextjs`, `mobile-react-native`, `shopify`, `backend-nestjs`, `backend-express`, `database-mongodb`, `database-postgres`, `devops`.
 - **Work type** (`type` key): `feature`, `bug`, `tech-debt`, `spike`, `hotfix`, `performance`, `incident`, `docs`, `audit-finding`.
-- **Gate & process**: `needs_adr=true`, `adr_approved=<name>` (humans only), `no_adr_needed="<justification>"`, `gate=human-approval`, `gate_violation=true`, `promote_to_skill=true`, `phase=<stage>`, `blocked_reason="<what/who>"`.
+- **Gate & process**: `needs_adr=true`, `adr_approved=<name>` (set by an agent as bookkeeping from a member-authored `APPROVED:` comment — never self-approve), `no_adr_needed="<justification>"`, `gate=human-approval`, `gate_violation=true`, `promote_to_skill=true`, `phase=<stage>`, `blocked_reason="<what/who>"`.
 - **Priority** (bugs & findings, replaces severity): `urgent`, `high`, `low` (`medium` is the default for ordinary planned work).
 
-Clear metadata that no longer applies. Never set `adr_approved` yourself — that key is humans-only.
+Clear metadata that no longer applies. Never set `adr_approved` from your own judgment — only record it from a member-authored `APPROVED:` comment (see the `human-approval-gate` skill).
 
 ## The comment trail must tell the full story
 

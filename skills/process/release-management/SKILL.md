@@ -78,7 +78,7 @@ Rules: no internal jargon or ticket-speak in user-facing lines; one line per cha
 
 > | Production deploy / release | devops-engineer, release-manager | Human triggers or approves the deploy/release |
 
-Prepare the release fully — candidate built, checklist green, notes and rollback plan posted as an issue comment — then set metadata **`gate=human-approval`**, move the issue to **`Blocked`**, and **STOP**. Do not deploy, do not submit to the store, do not flip the production flag. A human triggers or approves it. An issue carrying `gate=human-approval` is frozen for agents — only a human removes the `gate` key and moves it on.
+Prepare the release fully — candidate built, checklist green, notes and rollback plan posted as an issue comment — then set metadata **`gate=human-approval`**, move the issue to **`Blocked`**, and **STOP**. Do not deploy, do not submit to the store, do not flip the production flag. A human triggers or approves it. An issue carrying `gate=human-approval` is frozen for agents until a **member-authored `APPROVED:` comment** is on record (humans never edit metadata); only then does an agent clear the `gate` key as bookkeeping.
 
 ## Post-release monitoring window & rollback triggers
 

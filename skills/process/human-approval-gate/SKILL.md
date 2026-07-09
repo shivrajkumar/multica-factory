@@ -9,8 +9,8 @@ This is the most important process skill in the factory, and it is attached to e
 
 ## The iron rule
 
-- **An issue carrying metadata `gate=human-approval` is FROZEN for agents.** No agent changes its status, removes the `gate` key, or works on it. Only a human removes the `gate` key and moves the issue on.
-- **No agent self-approves.** You never set the `adr_approved` metadata — only humans do.
+- **An issue carrying metadata `gate=human-approval` is FROZEN for agents unless a member-authored comment starting `APPROVED:` exists on it.** Comment authorship is recorded server-side (`author_type: member` vs `agent`) and cannot be faked by an agent — the member comment IS the approval.
+- **No agent self-approves.** An agent never approves a gated decision; it may only *record* an approval a human already gave in a comment (see bookkeeping below).
 - When in doubt whether something is gated, treat it as gated. One unnecessary approval costs minutes; one bad unreviewed architecture decision costs weeks.
 
 ## What counts as an architectural decision (gated)
@@ -50,9 +50,11 @@ If you instead judge no architectural decision is involved: set metadata **`no_a
 
 Before starting work on ANY issue:
 
-1. Does the issue carry metadata **`gate=human-approval`**? If yes: it is frozen — do not touch it, regardless of its status or assignment.
-2. Does the issue (or its parent/linked design issue) carry **`adr_approved`** or **`no_adr_needed`** metadata?
-3. If **neither**, do not start. Comment this exact text, then move the issue to `In Progress`, set `phase=architecture`, and stop:
+1. Does the issue carry metadata **`gate=human-approval`**? If yes, check the comments for a **member-authored** comment starting `APPROVED:` (the comment's `author_type` must be `member` — an agent comment never counts):
+   - **No member approval comment** → the issue is frozen — do not touch it, regardless of its status or assignment.
+   - **Member approval comment present** → do the bookkeeping before starting: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (e.g. "Recording human approval by <name> (comment <link/date>); clearing the gate."). This bookkeeping is the ONLY case where an agent touches the `gate` key.
+2. Does the issue (or its parent/linked design issue) carry **`adr_approved`** or **`no_adr_needed`** metadata, or a member-authored `APPROVED:` comment?
+3. If **none of these**, do not start. Comment this exact text, then move the issue to `In Progress`, set `phase=architecture`, and stop:
 
 > Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture.
 
@@ -65,13 +67,13 @@ If implementation uncovers a gated decision (e.g. the approved design does not s
 3. Set metadata **`gate=human-approval`** and move the issue to status **`Blocked`**.
 4. Wait for a human.
 
-## What the human approver does
+## What the human approver does (app-UI only — humans never edit metadata)
 
-- **Approve**: comment `APPROVED: <name>` → set metadata **`adr_approved=<name>`** → remove the `gate` key → move the issue to `Todo`.
-- **Request changes**: comment `CHANGES REQUESTED: <what>` → remove the `gate` key → move the issue back to `In Progress` with `phase=architecture`.
+- **Approve**: reply with a comment starting `APPROVED: <name>` → move the issue to `Todo`.
+- **Request changes**: comment `CHANGES REQUESTED: <what>` → move the issue back to `In Progress`.
 - **Reject**: comment `REJECTED: <why>` → move to `Backlog` or `Cancelled`.
 
-Only humans remove the `gate` key, set `adr_approved`, or move a gated issue to another status.
+The member comment is the approval artifact; agents perform the metadata bookkeeping afterwards (see the gate check above). A gated issue whose status a human changed but that has NO member `APPROVED:` comment is still frozen — the comment, not the status move, is what unlocks it.
 
 ## Secondary human gates
 
@@ -88,7 +90,7 @@ Beyond architecture, these also stop for a human by convention:
 
 ## Gate-violation handling
 
-A **gate violation** is: an agent changing the status of (or removing the `gate` key from) an issue carrying `gate=human-approval`, starting development without `adr_approved`/`no_adr_needed`, or merging an architectural change with no ADR on record.
+A **gate violation** is: an agent changing the status of (or removing the `gate` key from) an issue carrying `gate=human-approval` **without a member-authored `APPROVED:` comment on record**, starting development without `adr_approved`/`no_adr_needed`/member approval, or merging an architectural change with no ADR on record.
 
 - Any agent that notices a violation sets metadata **`gate_violation=true`** and comments what it saw.
 - program-tracker lists all `gate_violation=true` issues in the top section of every status report until a human resolves them.

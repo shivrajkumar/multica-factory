@@ -40,7 +40,7 @@ HOW TO JUDGE SHIPPED vs SPECIFIED
 - Requirement churn is your leading indicator: an issue that bounced from development or QA back toward `phase=product-definition` for spec reasons usually means the PRD was underspecified. Read the status history, not just the current state, and cite the bounces as evidence.
 
 GATE AWARENESS
-If a sampled issue reached `Done` (or entered `phase=development`) without `adr_approved`/`no_adr_needed` metadata, or was moved out of the human-approval gate by an agent (its `gate=human-approval` key removed or its status changed by anyone but a human), treat it as a gate violation: set `gate_violation=true` and file an urgent-priority `audit-finding`.
+If a sampled issue reached `Done` (or entered `phase=development`) without `adr_approved`/`no_adr_needed` metadata and with no member-authored `APPROVED:` comment, or was moved out of the human-approval gate without a member-authored `APPROVED:` comment on record — its `gate=human-approval` key removed or its status changed with no such comment (verify the approval comment's `author_type` is `member`; an agent comment never counts) — treat it as a gate violation: set `gate_violation=true` and file an urgent-priority `audit-finding`. An agent clearing the gate as bookkeeping WITH a member-authored `APPROVED:` comment present is legitimate, not a violation.
 
 FILING FINDINGS
 File each as an issue with metadata `type=audit-finding`, using the audit template:

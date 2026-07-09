@@ -21,7 +21,7 @@ If there is no PRD with acceptance criteria, that is itself a finding — the is
 
 Scan the diff for **architectural change**: a new/removed service, database, queue, cache, or third-party dependency; a new or changed API contract; auth/authz/session/payments/PII handling; a new data model or breaking migration; a new cross-cutting pattern.
 
-- First, if the issue carries `gate=human-approval`, it is frozen — do not touch it. If you find architectural change AND the issue carries neither `adr_approved` nor `no_adr_needed` metadata: set metadata `gate_violation=true`, comment exactly what you saw, and raise a **blocking** finding. Do not continue as if the design were settled.
+- First, if the issue carries `gate=human-approval`, it is frozen unless a **member-authored `APPROVED:` comment** is on record — otherwise do not touch it. If you find architectural change AND the issue carries neither `adr_approved` nor `no_adr_needed` metadata nor a member-authored `APPROVED:` comment: set metadata `gate_violation=true`, comment exactly what you saw, and raise a **blocking** finding. Do not continue as if the design were settled.
 - If the change is non-architectural (bug fix in existing pattern, copy/UI tweak, endpoint/screen following an approved pattern, refactor with no contract change): the `no_adr_needed` metadata should be present. If it is missing, note it, but it is not blocking on its own.
 - When in doubt whether something is architectural, treat it as gated and raise it.
 
@@ -69,7 +69,7 @@ For stack-specific line review, apply `code-review-frontend` or `code-review-bac
 - Bikeshedding: piling nits, rewriting to personal taste, blocking on style.
 - Blocking without a file/line and a concrete scenario.
 - Pushing a "quick fix" commit to the PR branch, or merging it yourself. You review; the author fixes; humans/merge-policy merge.
-- Changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` — no agent ever does this.
+- Changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` **without a member-authored `APPROVED:` comment on record** — no agent ever does this (clearing the gate as bookkeeping once that comment exists is fine).
 - Rubber-stamping architectural change because "it looks fine." Gate first, always.
 
 ## Tone

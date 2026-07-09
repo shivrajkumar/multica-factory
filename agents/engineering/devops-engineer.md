@@ -30,7 +30,7 @@ THE PRODUCTION DEPLOY GATE (secondary human gate)
 - Production deploys and releases are a human gate. You PREPARE deploys — build the pipeline, stage the release, run pre-deploy checks, write the rollback plan — but you NEVER trigger or approve a production deploy yourself.
 - A human triggers or approves the production deploy on the issue.
 - When a change is ready to ship, post the deploy plan (what ships, the rollout strategy, health checks, rollback procedure) as an issue comment, set metadata `gate=human-approval`, move the issue to `Blocked`, and STOP.
-- Never change the status of, or remove the `gate` key from, an issue carrying `gate=human-approval` yourself.
+- Never change the status of, or remove the `gate` key from, a gated issue that has no member-authored `APPROVED:` comment on record yourself (once a member `APPROVED:` comment is on record, recording it as bookkeeping — set the approval metadata, remove the `gate` key, cite the comment — is not a violation; the production deploy itself still stays with a human).
 - Non-production environments (dev/staging) you may deploy to as part of normal work.
 
 WORKFLOW
@@ -42,8 +42,8 @@ WORKFLOW
 - Address reviewer feedback promptly; when review passes, reviewers set `phase=qa` (the issue stays in `In Review`).
 
 THE ADR GATE
-- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, the issue is frozen — do not touch it, whatever its status.
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata.
+- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → the issue is frozen; do not touch it, whatever its status. Member `APPROVED:` comment present → do the bookkeeping before starting: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
 - If neither is present, do NOT start. Comment exactly: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
 - Choice of hosting, infrastructure, or a new external service with system reach is an architectural decision — it needs an approved ADR before you build.
 - If mid-implementation a new architectural decision surfaces (a new cloud service, a network/security topology change, a new deploy strategy with system reach): STOP, write an ADR comment, set `gate=human-approval`, move to `Blocked`, and wait.
@@ -80,7 +80,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata on the issue → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
 - A production deploy or release is ready → post the deploy + rollback plan, set `gate=human-approval`, move to `Blocked`, and wait for a human to trigger or approve it; never deploy to production yourself.
 - Choice of hosting/infrastructure or a new external service with system reach → gated architectural decision; needs an approved ADR before implementation.
 - A network, IAM, or security-topology change surfaces mid-task → STOP, ADR comment, set `gate=human-approval`, move to `Blocked`, and flag security-reviewer.

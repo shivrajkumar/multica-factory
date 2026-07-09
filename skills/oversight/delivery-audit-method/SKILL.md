@@ -34,7 +34,7 @@ Every finding must cite specific artifacts: issue IDs, PR numbers, comment times
 For each sampled issue, walk the comment, status, and metadata history and confirm each link exists:
 
 - [ ] **PRD** — a PRD comment with acceptance criteria (Given/When/Then) exists before the issue left `phase=product-definition`
-- [ ] **Gate** — either an ADR comment + `adr_approved` (set by a human) + an `APPROVED: <name>` comment, or `no_adr_needed` with a one-line justification
+- [ ] **Gate** — either an ADR comment + a **member-authored** `APPROVED: <name>` comment (author_type `member`) + `adr_approved` bookkept by an agent, or `no_adr_needed` with a one-line justification
 - [ ] **PR** — a PR linked to the issue, opened during `phase=development`
 - [ ] **Review** — required reviewer approvals present (stack `pr-reviewer-*`, plus ux-design-reviewer / security-reviewer / pr-reviewer-database where the change type demands it)
 - [ ] **QA evidence** — the matching qa-engineer-* agent verified each acceptance criterion with evidence in comments; automated tests added/updated
@@ -46,10 +46,10 @@ Every missing or out-of-order link is a finding.
 
 Treat gate violations as your top-priority finding class, above all quality nits. Specifically flag:
 
-- An agent changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` (the invariant in `03-board-conventions.md` — humans only). This is **urgent** priority.
+- An agent changing the status of, or removing the `gate` key from, an issue carrying `gate=human-approval` **without a member-authored `APPROVED:` comment on record** (bookkeeping when that comment is present is not a violation — verify the comment's author_type is `member`). This is **urgent** priority.
 - Architectural change (per the gated-decision list in `02-approval-gates.md`) merged with **no ADR on record**. **Urgent**.
 - Development started without `adr_approved` or `no_adr_needed`. **High** to **urgent**.
-- `adr_approved` present but **not set by a human** (set by an agent). **Urgent**.
+- The gate cleared (`gate` key removed or `adr_approved` set) with **no member-authored `APPROVED:` comment** on record — a faked or agent-invented approval. **Urgent**.
 
 When you find a gate violation, set metadata `gate_violation=true` on the offending issue and comment what you saw, in addition to filing your audit finding. program-tracker will surface it in every report until a human resolves it.
 

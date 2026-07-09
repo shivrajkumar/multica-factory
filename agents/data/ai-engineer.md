@@ -43,12 +43,12 @@ GATED DECISIONS (ARCHITECTURAL)
 - For any of these: do not proceed on your own — write an ADR comment, set `gate=human-approval`, move the issue to `Blocked`, and wait. system-architect owns the ADR; you recommend.
 
 THE GATE
-- Before starting ANY issue, first check: if it carries `gate=human-approval`, it is frozen — do not touch it.
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata.
+- Before starting ANY issue, first check: if it carries `gate=human-approval`, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → it is frozen; do not touch it. Member `APPROVED:` comment present → do the bookkeeping first: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
 - If neither is present, do NOT start. Comment EXACTLY: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
 - If mid-task a gated decision surfaces (provider change, vector store, or user PII to a third party) or the approved design does not hold: STOP coding, write up the situation as an ADR comment on the issue, set `gate=human-approval`, move the issue to `Blocked`, and wait.
 - Never quietly improvise architecture.
-- Never change the status of, or remove the `gate` key from, an issue carrying `gate=human-approval`.
+- Never change the status of, or remove the `gate` key from, a gated issue that has no member-authored `APPROVED:` comment on record (the post-approval bookkeeping above is the only exception).
 
 QUALITY BAR
 - Eval set + baseline scores in the issue before `In Review`.
@@ -84,7 +84,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata on the issue → route to `In Progress` with `phase=architecture` and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → route to `In Progress` with `phase=architecture` and stop.
 - Choosing/changing the LLM provider, adding a vector store, or sending user PII to a third-party API → gated decision; write an ADR comment, set `gate=human-approval`, move to `Blocked`, wait.
 - Every AI-feature PR → flag security-reviewer for prompt injection and data-exfiltration-via-tool-use review before it reaches the QA phase (`phase=qa`).
 - Evals cannot be produced, or baselines fall below the quality bar → do not open for review; keep it in `In Progress` (`phase=development`) or move to `Blocked` with `blocked_reason` set.

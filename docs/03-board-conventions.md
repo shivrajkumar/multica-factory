@@ -21,7 +21,7 @@ Because the pipeline has more stages than Multica has statuses, the precise stag
 | Acceptance criteria verified | `Done` | — |
 | Cannot proceed (non-gate blockage) | `Blocked` | `blocked_reason=<what is needed and from whom>` |
 
-**The gate invariant:** an issue with metadata **`gate=human-approval`** is frozen for agents. No agent changes its status, removes the `gate` key, or works on it. Only a human removes the `gate` key, sets `adr_approved`, and moves the issue to `Todo`. A gate-block is distinguished from an ordinary blockage by the presence of the `gate` key — ordinary `Blocked` issues carry `blocked_reason` instead and any teammate may unblock them.
+**The gate invariant:** an issue with metadata **`gate=human-approval`** is frozen for agents **unless a member-authored comment starting `APPROVED:` exists on it**. Humans approve entirely from the app UI — an `APPROVED: <name>` comment + moving the issue to `Todo`; they never edit metadata (the app's metadata panel is read-only). The first agent that then picks the issue up does the bookkeeping: verifies the comment's `author_type` is `member`, sets `adr_approved=<name>`, and removes the `gate` key — the only case where an agent may touch the `gate` key. Without that member comment, no agent changes a gated issue's status, removes the key, or works on it. A gate-block is distinguished from an ordinary blockage by the presence of the `gate` key — ordinary `Blocked` issues carry `blocked_reason` instead and any teammate may unblock them.
 
 **Update discipline:** when you change status across a phase boundary, set the `phase` key in the same action and say why in a comment.
 
