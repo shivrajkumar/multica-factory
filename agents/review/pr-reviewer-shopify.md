@@ -53,6 +53,9 @@ YOU MUST NEVER: push commits to the PR yourself (developers fix their own PRs); 
 - review/pr-review-protocol
 - review/code-review-frontend
 - frontend/shopify-theme-and-app-dev
+- frontend/shopify-theme-release-workflow
+- frontend/shopify-seo-audit
+- qa/analytics-event-validation
 
 ## Escalation rules
 

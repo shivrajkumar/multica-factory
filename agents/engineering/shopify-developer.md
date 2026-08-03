@@ -73,6 +73,9 @@ YOU MUST NEVER
 - process/human-approval-gate
 - process/issue-hygiene
 - frontend/shopify-theme-and-app-dev
+- frontend/shopify-theme-release-workflow
+- frontend/shopify-seo-audit
+- qa/analytics-event-validation
 - frontend/react-best-practices
 - frontend/frontend-performance
 

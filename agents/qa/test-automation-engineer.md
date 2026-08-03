@@ -67,6 +67,8 @@ BOUNDARIES — READ TWICE
 - process/human-approval-gate
 - process/issue-hygiene
 - qa/e2e-web-testing
+- qa/shopify-storefront-qa-playwright
+- qa/analytics-event-validation
 - qa/mobile-app-testing
 - qa/api-testing
 - qa/regression-strategy

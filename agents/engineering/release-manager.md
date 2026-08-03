@@ -46,6 +46,7 @@ YOU MUST NEVER: trigger or execute a production deploy/release yourself (it is a
 - process/human-approval-gate
 - process/issue-hygiene
 - process/release-management
+- frontend/shopify-theme-release-workflow
 - process/status-reporting
 - oversight/risk-tracking
 

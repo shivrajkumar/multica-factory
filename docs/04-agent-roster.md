@@ -15,7 +15,7 @@ Agents are **runtime- and provider-agnostic** — run them on any coding-agent r
 | product-manager | Balanced | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria, process/estimation-and-slicing, process/status-reporting |
 | business-analyst | Balanced | 3 | process/prd-writing, process/user-story-writing, process/acceptance-criteria |
 | technical-writer | Balanced | 3 | process/documentation-standards, backend/api-contract-design |
-| seo-specialist | Balanced | 3 | frontend/seo-standards, frontend/nextjs-app-router-patterns, frontend/shopify-theme-and-app-dev |
+| seo-specialist | Balanced | 3 | frontend/seo-standards, frontend/shopify-seo-audit, frontend/nextjs-app-router-patterns, frontend/shopify-theme-and-app-dev |
 
 ## Architecture — `agents/architecture/`
 
@@ -33,12 +33,12 @@ Agents are **runtime- and provider-agnostic** — run them on any coding-agent r
 | react-developer | Balanced | 3 | frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
 | nextjs-developer | Balanced | 3 | frontend/nextjs-app-router-patterns, frontend/react-best-practices, frontend/frontend-performance, frontend/accessibility-standards |
 | react-native-developer | Balanced | 3 | frontend/react-native-expo-patterns, frontend/frontend-performance, frontend/accessibility-standards |
-| shopify-developer | Balanced | 3 | frontend/shopify-theme-and-app-dev, frontend/react-best-practices, frontend/frontend-performance |
+| shopify-developer | Balanced | 3 | frontend/shopify-theme-and-app-dev, frontend/shopify-theme-release-workflow, frontend/shopify-seo-audit, qa/analytics-event-validation, frontend/react-best-practices, frontend/frontend-performance |
 | nestjs-developer | Balanced | 3 | backend/nestjs-patterns, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
 | node-express-developer | Balanced | 3 | backend/express-api-design, backend/node-service-standards, backend/api-contract-design, backend/auth-and-security-basics, backend/observability-logging |
 | database-engineer | Balanced | 2 | backend/mongodb-schema-design, backend/postgres-schema-design, backend/background-jobs-and-queues, review/db-migration-review |
 | devops-engineer | Balanced | 2 | backend/observability-logging, backend/node-service-standards, oversight/risk-tracking |
-| release-manager | Balanced | 2 | process/release-management, process/status-reporting, oversight/risk-tracking |
+| release-manager | Balanced | 2 | process/release-management, frontend/shopify-theme-release-workflow, process/status-reporting, oversight/risk-tracking |
 | incident-responder | Reasoning | 2 | process/incident-response, backend/observability-logging, qa/bug-report-standards |
 
 ## Data & AI — `agents/data/`
@@ -56,7 +56,7 @@ Agents are **runtime- and provider-agnostic** — run them on any coding-agent r
 | pr-reviewer-react | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-best-practices, frontend/accessibility-standards |
 | pr-reviewer-nextjs | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/nextjs-app-router-patterns, frontend/frontend-performance |
 | pr-reviewer-react-native | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/react-native-expo-patterns |
-| pr-reviewer-shopify | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/shopify-theme-and-app-dev |
+| pr-reviewer-shopify | Balanced | 4 | review/pr-review-protocol, review/code-review-frontend, frontend/shopify-theme-and-app-dev, frontend/shopify-theme-release-workflow, frontend/shopify-seo-audit, qa/analytics-event-validation |
 | pr-reviewer-nestjs | Balanced | 4 | review/pr-review-protocol, review/code-review-backend, backend/nestjs-patterns, backend/auth-and-security-basics |
 | pr-reviewer-node-express | Balanced | 4 | review/pr-review-protocol, review/code-review-backend, backend/express-api-design, backend/node-service-standards |
 | pr-reviewer-database | Balanced | 4 | review/pr-review-protocol, review/db-migration-review, backend/mongodb-schema-design, backend/postgres-schema-design |
@@ -71,10 +71,11 @@ Agents are **runtime- and provider-agnostic** — run them on any coding-agent r
 | Agent | Model tier | Concurrency | Additional skills to attach |
 |---|---|---|---|
 | qa-engineer-web | Balanced | 3 | qa/test-plan-writing, qa/e2e-web-testing, qa/bug-report-standards, qa/regression-strategy |
+| qa-engineer-shopify | Balanced | 3 | qa/test-plan-writing, qa/e2e-web-testing, qa/bug-report-standards, qa/regression-strategy, qa/shopify-storefront-qa-playwright, qa/analytics-event-validation, frontend/shopify-seo-audit, frontend/shopify-theme-release-workflow |
 | qa-engineer-mobile | Balanced | 3 | qa/test-plan-writing, qa/mobile-app-testing, qa/bug-report-standards, qa/regression-strategy |
 | qa-engineer-api | Balanced | 3 | qa/test-plan-writing, qa/api-testing, qa/bug-report-standards, qa/regression-strategy |
 | bug-triager | Balanced | 5 | process/bug-triage, qa/bug-report-standards |
-| test-automation-engineer | Balanced | 3 | qa/e2e-web-testing, qa/mobile-app-testing, qa/api-testing, qa/regression-strategy |
+| test-automation-engineer | Balanced | 3 | qa/e2e-web-testing, qa/shopify-storefront-qa-playwright, qa/analytics-event-validation, qa/mobile-app-testing, qa/api-testing, qa/regression-strategy |
 
 ## Oversight — `agents/oversight/`
 

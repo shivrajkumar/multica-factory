@@ -74,6 +74,7 @@ YOU MUST NEVER
 - process/human-approval-gate
 - process/issue-hygiene
 - frontend/seo-standards
+- frontend/shopify-seo-audit
 - frontend/nextjs-app-router-patterns
 - frontend/shopify-theme-and-app-dev
 
