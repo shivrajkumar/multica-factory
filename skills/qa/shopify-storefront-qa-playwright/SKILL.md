@@ -1,15 +1,38 @@
 ---
 name: shopify-storefront-qa-playwright
-description: Playwright QA for Shopify storefronts — driving unpublished/preview themes (preview_theme_id), asserting you're on the right theme, password-protected stores, cart/AJAX assertions, checkout boundaries, SEO spot checks, and analytics event capture. Use when QA-testing a Shopify theme before publish or re-testing after a live-code merge.
+description: Playwright QA for Shopify storefronts — local `shopify theme dev` server as the default test target, synthetic test IDs from the repo docs, preview/QA themes when the store is required, password-protected stores, cart/AJAX assertions, checkout boundaries, SEO spot checks, and analytics event capture. Use when QA-testing a Shopify theme change locally or on a preview theme.
 ---
 
 # Shopify Storefront QA with Playwright
 
-Base Playwright discipline (selectors, isolation, waiting, evidence, flake policy) comes from `qa/e2e-web-testing` — it all applies here. This skill adds what is specific to testing a **Shopify storefront on an unpublished QA theme**.
+Base Playwright discipline (selectors, isolation, waiting, evidence, flake policy) comes from `qa/e2e-web-testing` — it all applies here. This skill adds what is specific to testing a **Shopify theme change before it is live**.
 
-## Target the QA theme — and prove it
+## Default target: the local dev server
 
-Pre-publish QA always runs against the unpublished QA theme (named `<INITIALS>[<feature>]`, see `frontend/shopify-theme-release-workflow`), never the live theme.
+Most QA runs against the branch checked out locally, served by the Shopify CLI — no theme push needed:
+
+```bash
+shopify theme dev --store <store>     # serves the working tree at http://127.0.0.1:9292
+```
+
+- It renders your local files against the store's **real data** (products, collections, content) with hot reload — behaviorally equivalent to a preview theme for the large majority of changes.
+- Point Playwright at `http://127.0.0.1:9292`. If the server goes stale (`EADDRINUSE`, 401s, blank renders), kill it (`pkill -f "shopify theme dev"`) and relaunch — don't debug a stale server as if it were the code.
+- Confirm you're testing the right code: the served theme is whatever branch/working tree the server was started from — `git branch --show-current` before trusting results.
+- Read the repo's own docs first (`CLAUDE.md`, `docs/` — e.g. `docs/shopify-automation-context.md`): store URL, environment toggles, analytics endpoints, and known traps live there and override anything generic here.
+
+## Synthetic test IDs — how to reach stateful pages
+
+Pages that render per-user state (assessment/result pages and similar) need a **synthetic ID** in the URL, e.g. `/pages/<result-page>?id=<synthetic-id>`. Without one the page has nothing to render and any "it's broken" conclusion is meaningless.
+
+- **Look them up before hunting**: the repo documents known-good IDs (this team: `docs/testing-synthetic-ids.md`) mapped per page, cohort, and environment. Use the documented default for the page under test.
+- IDs are **environment-specific** (PROD vs DEV API): an ID minted against one API 400s on the other. If a page errors with a synthetic ID, check the file's `ENV`/API config against the ID's environment before debugging the page.
+- Cohort routing can key off the *resolved* case id (often just its first hex character), not the synthetic ID itself — when a test targets a specific cohort/variant, verify which variant actually rendered (e.g. `localStorage.getItem('caseId')` or the API response) instead of assuming.
+- When you derive a new working ID during a session, **add it to the repo's synthetic-ID doc** (page, resolved case-id prefix, cohort, DEV/PROD) so the next run doesn't re-derive it. Never record names/emails/phones from API responses — IDs and cohort metadata only.
+- Needed ID doesn't exist and can't be derived → that's a blocker to raise (`blocked_reason`), not a license to skip the page.
+
+## When the store is actually required: the QA preview theme
+
+Push a QA theme (named `<INITIALS>[<feature>]`, see `frontend/shopify-theme-release-workflow`) only when the change needs the real store: admin-side settings/content entry by others, app blocks, checkout-adjacent behavior, shareable/cross-device review, or product wants to click through. Pre-publish QA never runs against the live theme.
 
 - Load any URL with `?preview_theme_id=<THEME_ID>` once; Shopify sets a preview cookie and subsequent navigations stay on that theme within the session.
 - **Assert the theme at the start of every run** — a lost cookie silently drops you onto the live theme and every result becomes meaningless:
@@ -81,7 +104,7 @@ Every QA pass on a change that touches (or renders near) tracking code includes 
 
 The release workflow requires QA twice (see `frontend/shopify-theme-release-workflow`):
 
-1. **Feature pass** — acceptance criteria on the QA theme, before product sign-off.
-2. **Post-merge regression pass** — after the latest live code is merged in and re-pushed to the same theme. Re-run the feature's criteria plus a regression sweep of merge-touched surfaces (settings-driven sections and JSON templates are the usual casualties).
+1. **Feature pass** — acceptance criteria, before product sign-off. On the local dev server by default; on the QA theme when one was required.
+2. **Post-merge regression pass** — after the latest live code is merged into the branch. Re-run the feature's criteria plus a regression sweep of merge-touched surfaces (settings-driven sections and JSON templates are the usual casualties). Same target rules: local by default, re-pushed QA theme if one exists.
 
-Both passes produce per-criterion evidence comments; the theme-id assertion opens both.
+Both passes produce per-criterion evidence comments; open each with the target check (branch check locally, theme-id assertion on a preview theme).

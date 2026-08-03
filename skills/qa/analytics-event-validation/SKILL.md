@@ -17,6 +17,7 @@ Locate **every emit site** in the diff and its blast radius. On a Shopify theme,
 - `gtag('event', ...)` direct GA4 calls
 - `fbq('track', ...)` Meta Pixel
 - Shopify **Customer Events / Web Pixels** (`analytics.subscribe(...)` in pixel sandboxes)
+- **First-party/custom tracking endpoints** — hand-rolled `fetch`/XHR helpers posting to the team's own event relay (e.g. a Moengage relay like `eventMoengageWeb`; check the repo docs for the endpoint and helper names — helpers like `fireEvent`/`fireProductEvent` are often duplicated per file with diverging payloads)
 - Platform-injected events (Shopify's own `page_viewed`, checkout events) that overlap with hand-rolled ones
 
 For each emit site, verify against the plan:
@@ -24,6 +25,7 @@ For each emit site, verify against the plan:
 1. **Name** matches the plan exactly (`object_action`, snake_case — `product_viewed`, not `viewProduct`).
 2. **Properties**: all required props present, types stable, enums not free text, money as number + `currency`, no PII ever (no email/phone/name in any param).
 3. **Trigger** fires exactly when the plan says — and **once**. The classic theme bug: the same event pushed from `theme.liquid` *and* from a section rendered on the same template. Search for the event name repo-wide before approving a new emit site.
+   - **Variant parity**: when two UI variants of "the same" action exist (old vs new card layout, control vs experiment cohort), diff the exact event names and payloads fired at each interaction stage between the two code paths. "Both fire an event" is not parity — one calling a leaner helper with less data, or firing at confirm instead of first click, is a real drift bug.
 4. **Consent-guarded**: the emit path respects the consent state (Shopify Customer Privacy API / the site's CMP). A push that fires pre-consent in regulated regions is a finding.
 5. **Template coverage**: if the trigger exists on multiple templates (e.g. add-to-cart on product page, quick-add on collection, cart drawer upsell), every path emits — with the same schema.
 
@@ -62,6 +64,21 @@ const adds = ga4Events.filter(e => e.name === 'add_to_cart');
 expect(adds).toHaveLength(1);                          // exactly once — dupes are bugs
 expect(adds[0]['ep.currency']).toBe('INR');
 expect(Number(adds[0]['epn.value'])).toBeGreaterThan(0);
+```
+
+First-party endpoints get the same treatment — capture the POST and assert the **exact JSON payload**, not just that a request happened:
+
+```ts
+const trackedEvents: any[] = [];
+page.on('request', req => {
+  if (req.url().includes('eventMoengageWeb')) {        // this team's relay — endpoint name per repo docs
+    trackedEvents.push(JSON.parse(req.postData() ?? '{}'));
+  }
+});
+// ...action...
+const clicks = trackedEvents.filter(e => e.eventName === 'delete_product_clicked');
+expect(clicks).toHaveLength(1);
+expect(clicks[0]).toMatchObject({ caseID: expect.any(String), productName: expect.any(String) });
 ```
 
 Practical rules:

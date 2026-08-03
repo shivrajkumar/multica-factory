@@ -13,7 +13,9 @@ An **architectural decision** is any choice that is expensive to reverse or that
 - Choice of framework, hosting, or infrastructure for a new component
 - Cross-cutting patterns (event flows, caching strategy, multi-tenancy approach)
 
-**Not** gated (proceed without ADR, but set metadata `no_adr_needed="<one-line justification>"`): bug fixes within existing patterns, copy/UI tweaks, adding endpoints/screens that follow an established, previously-approved pattern, refactors with no contract changes.
+**Not** gated (proceed without ADR, but set metadata `no_adr_needed="<one-line justification>"`): bug fixes within existing patterns, copy/UI tweaks, adding endpoints/screens/sections that follow an established, previously-approved pattern, refactors with no contract changes.
+
+**Self-triage is the default**: the agent assigned to the work (developer included) makes this call itself — if the change is clearly in the not-gated list, it sets `no_adr_needed`, comments the justification, and starts immediately. No architecture round-trip and no human confirmation for routine work; the metadata + comment leave the audit trail. Only changes that plausibly touch the gated list (or genuine uncertainty) route to architecture.
 
 When in doubt → it's gated. The cost of one unnecessary approval is minutes; the cost of a bad unreviewed architecture decision is weeks.
 
@@ -30,7 +32,7 @@ When in doubt → it's gated. The cost of one unnecessary approval is minutes; t
 
 ### For the human approver (workspace owner/admin) — app-UI only, no metadata editing needed
 
-- **Approve**: reply on the gated issue with a comment starting **`APPROVED: <your name>`** → move the issue from `Blocked` to `Todo`. That's all.
+- **Approve**: reply on the gated issue with a comment starting **`APPROVED`** — `APPROVED: <your name>` is the preferred form, but a bare `APPROVED` counts (your comment authorship is the signature; agents must not bounce an approval over formatting) → move the issue from `Blocked` to `Todo`. That's all.
 - **Request changes**: comment `CHANGES REQUESTED: <what>` → move the issue back to `In Progress`.
 - **Reject**: comment `REJECTED: <why>` → move to `Backlog` or `Cancelled`.
 
@@ -42,11 +44,11 @@ The **member-authored comment is the approval artifact**. Multica records every 
 
 Before starting work on any issue, check:
 
-1. Does the issue carry metadata **`gate=human-approval`**? If yes, look for a **member-authored** comment starting `APPROVED:` (check `author_type` — it must be `member`, never `agent`):
+1. Does the issue carry metadata **`gate=human-approval`**? If yes, look for a **member-authored** comment starting `APPROVED` (case-insensitive, name optional; check `author_type` — it must be `member`, never `agent`):
    - No such comment → the issue is **frozen** — do not touch it, regardless of status or assignment.
-   - Member approval comment present → perform the bookkeeping (set `adr_approved=<name>`, remove `gate`, comment citing the approval) and proceed.
-2. Does the issue (or its parent/linked design issue) carry **`adr_approved`** or **`no_adr_needed`** metadata, or a member-authored `APPROVED:` comment?
-3. If **none of these**: do not start. Comment: *"Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture."* Move the issue to `In Progress` with `phase=architecture` and stop.
+   - Member approval comment present → perform the bookkeeping (set `adr_approved=<name from the comment, or its author>`, remove `gate`, comment citing the approval) and proceed.
+2. Does the issue (or its parent/linked design issue) carry **`adr_approved`** or **`no_adr_needed`** metadata, or a member-authored approval comment?
+3. If **none of these**: triage it yourself. Clearly routine (not-gated list, nothing on the gated list) → set `no_adr_needed="<one-line justification>"`, comment, and start — do not stop or route. Plausibly gated, or unsure → comment *"Gate check failed: this change may involve an architectural decision and has no approved ADR or `no_adr_needed` triage. Routing to architecture."*, move the issue to `In Progress` with `phase=architecture`, and stop.
 4. If your implementation work **uncovers** a decision of the gated kind mid-task (e.g. the approved design doesn't survive contact with the code): stop coding, write up the situation as a new ADR section, set `gate=human-approval`, move the issue to `Blocked`, and wait. Never quietly improvise architecture.
 
 ## Gate-violation handling
