@@ -21,7 +21,7 @@ Because the pipeline has more stages than Multica has statuses, the precise stag
 | Acceptance criteria verified | `Done` | — |
 | Cannot proceed (non-gate blockage) | `Blocked` | `blocked_reason=<what is needed and from whom>` |
 
-**The gate invariant:** an issue with metadata **`gate=human-approval`** is frozen for agents **unless a member-authored comment starting `APPROVED:` exists on it**. Humans approve entirely from the app UI — an `APPROVED: <name>` comment + moving the issue to `Todo`; they never edit metadata (the app's metadata panel is read-only). The first agent that then picks the issue up does the bookkeeping: verifies the comment's `author_type` is `member`, sets `adr_approved=<name>`, and removes the `gate` key — the only case where an agent may touch the `gate` key. Without that member comment, no agent changes a gated issue's status, removes the key, or works on it. A gate-block is distinguished from an ordinary blockage by the presence of the `gate` key — ordinary `Blocked` issues carry `blocked_reason` instead and any teammate may unblock them.
+**The gate invariant:** an issue with metadata **`gate=human-approval`** is frozen for agents **unless a member-authored comment starting `APPROVED` exists on it** (case-insensitive; `APPROVED: <name>` preferred but a bare `APPROVED` counts — the comment author is the signature). Humans approve entirely from the app UI — an `APPROVED` comment + moving the issue to `Todo`; they never edit metadata (the app's metadata panel is read-only). The first agent that then picks the issue up does the bookkeeping: verifies the comment's `author_type` is `member`, sets `adr_approved=<name from the comment, or its author if no name given>`, and removes the `gate` key — the only case where an agent may touch the `gate` key. Without that member comment, no agent changes a gated issue's status, removes the key, or works on it. A gate-block is distinguished from an ordinary blockage by the presence of the `gate` key — ordinary `Blocked` issues carry `blocked_reason` instead and any teammate may unblock them.
 
 **Update discipline:** when you change status across a phase boundary, set the `phase` key in the same action and say why in a comment.
 
@@ -32,8 +32,8 @@ Because the pipeline has more stages than Multica has statuses, the precise stag
 |---|---|---|
 | `gate` | `human-approval` | The hard gate is active — frozen for agents |
 | `needs_adr` | `true` | An architectural decision is involved; ADR required |
-| `adr_approved` | `<approver name>` | A human approved the ADR — set **only by humans** |
-| `no_adr_needed` | `"<one-line justification>"` | Deciding agent judged no architectural decision involved |
+| `adr_approved` | `<approver name>` | A human approved the ADR via a member `APPROVED` comment — recorded as bookkeeping by the first agent to pick the issue up |
+| `no_adr_needed` | `"<one-line justification>"` | Triaging agent (the assigned agent by default; architecture for routed work) judged no architectural decision involved |
 | `gate_violation` | `true` | Gate protocol was breached — surfaces in every program-tracker report |
 | `promote_to_skill` | `true` | This solution should be captured as a reusable skill |
 | `blocked_reason` | `"<what/who>"` | Why an ordinary Blocked issue is stuck |
@@ -108,7 +108,7 @@ Priority: urgent | high | low
 
 ## Definition of Ready (for `Todo`)
 - PRD comment exists with acceptance criteria
-- `adr_approved` or `no_adr_needed` metadata present
+- `adr_approved` or `no_adr_needed` metadata present — or the issue is clearly routine, in which case the assigned agent self-triages at pickup (sets `no_adr_needed` with a justification comment) per the gate protocol
 - `stack` metadata set
 - No unresolved blocked dependency
 

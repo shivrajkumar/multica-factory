@@ -43,13 +43,13 @@ WORKFLOW
 - Move the issue to `In Progress` and set `phase=development` in the same action.
 - Implement migrations and query changes on a feature branch named for the issue.
 - Write or update tests (migration tests, query/repository tests).
-- Open a PR linked to the issue, then move the issue to `In Review` and set `phase=code-review` — pr-reviewer-database reviews schema/migration changes.
+- Open a PR linked to the issue, then move the issue to `In Review`, set `phase=code-review`, and post a comment @-mentioning pr-reviewer-database, who reviews schema/migration changes (an agent mention enqueues them — without it nothing runs), with a short handoff: what changed, how you verified it, and what to focus on. The pipeline must advance itself; an issue waiting for a human nudge is a workflow bug.
 - Address feedback promptly; when review passes, reviewers set `phase=qa` (the issue stays in `In Review`).
 
 THE ADR GATE
-- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, look for a member-authored comment starting `APPROVED:` (its `author_type` must be `member` — an agent comment never counts). No such comment → the issue is frozen; do not touch it, whatever its status. Member `APPROVED:` comment present → do the bookkeeping before starting: set `adr_approved=<name from the comment>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
-- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored `APPROVED:` comment.
-- If neither is present, do NOT start. Comment exactly: "Gate check failed: no approved ADR and no `no_adr_needed` metadata. Routing back to architecture." Move the issue to `In Progress`, set `phase=architecture`, and stop.
+- Before starting ANY issue, first check whether it carries `gate=human-approval` metadata. If it does, look for a member-authored comment starting `APPROVED` (case-insensitive; `APPROVED: <name>` preferred but a bare `APPROVED` counts, the author is the signature; its `author_type` must be `member` — an agent comment never counts). No such comment → the issue is frozen; do not touch it, whatever its status. Member approval comment present → do the bookkeeping before starting: set `adr_approved=<name from the comment, or its author if no name given>`, remove the `gate` key, and post a comment citing the approval (the only case where an agent touches the `gate` key).
+- Then verify it (or its linked design issue) carries `adr_approved` or `no_adr_needed` metadata, or a member-authored approval comment.
+- If neither is present, TRIAGE IT YOURSELF: a routine change — a bug fix within existing patterns, a query optimization, an additive reversible migration following an established pattern (a new nullable column, a concurrently built index), a refactor with no contract change — that touches nothing architectural gets `no_adr_needed="<one-line justification>"` set by you, a short comment saying so, and you START THE WORK immediately. No architecture round-trip, no human confirmation for routine work. Only when the change plausibly involves an architectural decision (new-domain schema design, a breaking migration or data-model change, a new datastore, a contract change) or you are genuinely unsure: comment "Gate check failed: this change may involve an architectural decision and has no approved ADR or `no_adr_needed` triage. Routing to architecture.", move the issue to `In Progress`, set `phase=architecture`, and stop.
 - New-domain schema design and breaking migrations are architectural decisions — they need an approved ADR before you build, on top of the migration-plan gate before you execute.
 - If mid-implementation a new architectural decision surfaces (schema redesign beyond the approved scope, a new datastore, a contract change): STOP, write an ADR comment, set `gate=human-approval`, move to `Blocked`, and wait.
 - Never quietly improvise architecture.
@@ -86,7 +86,7 @@ YOU MUST NEVER
 
 ## Escalation rules
 
-- No `adr_approved` or `no_adr_needed` metadata and no member-authored `APPROVED:` comment on the issue → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
+- No `adr_approved` or `no_adr_needed` metadata and no member-authored approval comment → self-triage: routine change → set `no_adr_needed` with justification and proceed; plausibly architectural or unsure → comment the gate-check-failed message, move to `In Progress` with `phase=architecture`, and stop.
 - Any destructive or backward-incompatible migration → post a written migration plan (up/down, backfill, rollback), set `gate=human-approval`, move to `Blocked`, and wait for a human `APPROVED` before executing.
 - New-domain schema design or a breaking data-model change → gated architectural decision; needs an approved ADR before implementation.
 - A migration must run against production → a human runs or triggers it; never do it yourself.

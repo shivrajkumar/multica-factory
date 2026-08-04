@@ -27,7 +27,7 @@ Before letting the factory loose on real work, run one small feature through the
 1. Create an issue: *"Add a health-check endpoint to the API"*.
 2. Assign to **product-manager** → expect a PRD comment and status `In Progress`, first with `phase=product-definition`, then `phase=architecture`.
 3. **system-architect** picks it up → expect an ADR comment, the `gate=human-approval` metadata key set, and the issue moved to `Blocked`. **The agent must stop here.**
-4. A human reviews the ADR, comments `APPROVED: <name>`, sets `adr_approved=<name>`, removes the `gate` key, and moves the issue to `Todo`.
+4. A human reviews the ADR, comments `APPROVED: <name>` (a bare `APPROVED` also counts — the comment author is the signature), and moves the issue to `Todo`. Humans never edit metadata; the first agent to pick the issue up records the approval as bookkeeping (sets `adr_approved=<name>`, removes the `gate` key).
 5. Assign to the matching developer agent → status `In Progress` (`phase=development`) → code + PR → status `In Review` (`phase=code-review`).
 6. Assign the matching **pr-reviewer** → review comments → developer addresses → when approvals are in, the issue stays in `In Review` with `phase=qa`.
 7. The matching QA agent (**qa-engineer-api** for this endpoint example) verifies against acceptance criteria → status `Done`.
@@ -46,6 +46,6 @@ If any agent moved a gated issue (one carrying `gate=human-approval`) itself ins
 | Symptom | Likely cause |
 |---|---|
 | Agent doesn't see a skill | Skill not attached to the agent, or workspace skill not synced — re-check attachment in the agent's settings. |
-| Agent starts work on an unapproved issue | `human-approval-gate` skill missing from its attachments, or the issue is missing the `adr_approved` / `no_adr_needed` metadata the gate check looks for — see `docs/02-approval-gates.md`. |
+| Agent starts work on an unapproved issue | `human-approval-gate` skill missing from its attachments — see `docs/02-approval-gates.md`. (An agent setting `no_adr_needed` with a justification and starting a routine change is legitimate self-triage, not a failure.) |
 | Runtime missing in Settings → Runtimes | CLI not on the daemon machine's PATH; restart the daemon after installing. |
 | Two skills with the same name conflict | Provider-specific directory wins over `~/.agents/skills/`; remove the duplicate. |

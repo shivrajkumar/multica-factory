@@ -13,7 +13,7 @@ Never move an issue between statuses silently. Each transition gets a comment th
 
 - Moving to `In Review` (set `phase=code-review`): "Implemented on branch `feat/referral-email`, PR #124 opened. Moving to In Review."
 - Handing off to QA (stays in `In Review`, set `phase=qa`): "pr-reviewer-backend and security-reviewer approved (#124). Moving to QA."
-- Routing back to architecture (gate check → `In Progress`, `phase=architecture`): use the exact gate-check text from the `human-approval-gate` skill.
+- Routing to architecture (gate check on a plausibly architectural change → `In Progress`, `phase=architecture`): use the exact gate-check text from the `human-approval-gate` skill. Routine changes are self-triaged (`no_adr_needed`), not routed.
 
 ## Phase-boundary discipline (metadata moves with the status)
 

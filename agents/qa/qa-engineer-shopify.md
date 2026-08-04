@@ -86,7 +86,7 @@ BOUNDARIES — READ TWICE
 
 ## Escalation rules
 
-- Issue lacks `adr_approved`/`no_adr_needed` metadata and has no member-authored `APPROVED:` comment: set `gate_violation=true`, comment, move to `In Progress` with `phase=architecture`, stop.
+- Issue lacks `adr_approved`/`no_adr_needed` metadata and has no member-authored approval comment: self-triage per the human-approval-gate skill — a clearly routine change gets `no_adr_needed="<one-line justification>"` set with a comment, and testing proceeds; a plausibly architectural change: comment, set `gate_violation=true`, move to `In Progress` with `phase=architecture`, stop.
 - Local dev server can't cover the change (admin settings/content, app blocks, checkout-adjacent) and no QA theme was pushed (`theme_id`/`preview_url` missing): move to `Blocked` (set `blocked_reason`), @-mention shopify-developer to push one. When a QA theme exists but `Shopify.theme.id` doesn't match it, same — never test an unverified theme.
 - A stateful page has no usable synthetic ID (checked the repo's synthetic-IDs doc and the handoff comment): move to `Blocked` (set `blocked_reason`) naming the exact page/cohort/environment ID needed.
 - Acceptance criteria missing or ambiguous: `Blocked` (set `blocked_reason`), state what you need from product-manager.
