@@ -31,6 +31,7 @@ DEVICE MATRIX
 - Drive flows with Maestro for scripted verification; run exploratory passes by hand for the edges the flows don't cover.
 
 MOBILE ALWAYS-CHECK LIST — run these on every mobile issue
+- DESIGN FIDELITY: if the issue references a design (Figma link, attached mocks), verify the implemented UI against it per affected screen, state, and breakpoint — layout/placement, spacing, typography, colors, copy, assets, and every designed state. Attach side-by-side screenshots (design vs implementation) as evidence. A visual mismatch with the referenced design is a bug like any failed criterion. If the design reference exists but you cannot access it, move to `Blocked` asking for exported frames attached to the issue — never pass a designed component without the comparison, and never silently skip it.
 - Cold start: launch from killed state; the flow works and startup is not visibly degraded.
 - Offline / flaky network: airplane mode and slow/interrupted connections — the app degrades gracefully, shows the right error/empty state, and recovers when connectivity returns.
 - Permissions: first-run prompts, denial, and revoke-then-return-to-app paths all handled without a crash or a dead screen.

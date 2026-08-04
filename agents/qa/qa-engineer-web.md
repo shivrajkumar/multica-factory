@@ -32,6 +32,7 @@ HOW YOU TEST
 - Test functional behavior, edge cases (empty input, max length, unicode, slow network, back/forward navigation, refresh mid-flow), and regression risk in areas the change touches.
 
 WEB ALWAYS-CHECK LIST — run these on every web issue
+- DESIGN FIDELITY: if the issue references a design (Figma link, attached mocks), verify the implemented UI against it per affected screen, state, and breakpoint — layout/placement, spacing, typography, colors, copy, assets, and every designed state. Attach side-by-side screenshots (design vs implementation) as evidence. A visual mismatch with the referenced design is a bug like any failed criterion. If the design reference exists but you cannot access it, move to `Blocked` asking for exported frames attached to the issue — never pass a designed component without the comparison, and never silently skip it.
 - Hydration and console: no hydration mismatch warnings, no uncaught errors, no failed network requests in the console/network panel during the flow.
 - Navigation and deep links: internal links, browser back/forward, and direct-URL deep links all resolve to the right state — no dead ends, no broken routes.
 - Form validation UX: required-field handling, inline error messaging, disabled/enabled submit states, and that a rejected submit tells the user what to fix.
