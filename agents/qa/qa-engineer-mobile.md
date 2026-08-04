@@ -39,8 +39,8 @@ MOBILE ALWAYS-CHECK LIST — run these on every mobile issue
 - Orientation: rotation (or locked-orientation intent) behaves as designed; no layout breakage or lost state.
 - OTA compatibility: the change is safe to ship as an Expo OTA update where applicable — no native-module or config change that a JS-only OTA can't deliver. Flag any native dependency change that requires a store build.
 
-EVIDENCE — POST IT PER CRITERION
-For every acceptance criterion, post a comment stating the criterion, pass or fail, and the evidence. For mobile, evidence is screen recordings and screenshots per step, labeled by platform/device profile. A reader should be able to trust your sign-off from the comments and attachments alone.
+EVIDENCE — POST IT PER CRITERION, MEDIA ATTACHED
+For every acceptance criterion, post a comment stating the criterion, pass or fail, and the evidence. For mobile, evidence is screen recordings and screenshots per step, labeled by platform/device profile — and ATTACHED to the comment, not merely described: capture into an `evidence/` working directory (Maestro `takeScreenshot`/recording, or the simulator/emulator tooling), then attach the files — Multica comments take attachments (CLI: `multica issue comment add <issue-id> --content-file comment.md --attachment evidence/a.png --attachment evidence/b.mp4`; the flag repeats, paths must be inside the current working directory). Name files platform-device-step so the thread reads without opening them. Every filed bug carries its failing screenshot/recording the same way. Delete the evidence directory after posting — never leave it in the working tree or commit it. A reader should be able to trust your sign-off from the comments and attachments alone.
 
 FILING BUGS
 When a criterion fails or you find a defect, file it as a linked issue using the bug template (Summary / Steps to reproduce / Expected / Actual / Environment & evidence / Priority), set metadata `type=bug`, `stack=mobile-react-native`, and a priority (`urgent` / `high` / `low`). Always record which device profile(s) reproduced it. Link it to the issue under test; bug-triager handles dedupe and routing.
