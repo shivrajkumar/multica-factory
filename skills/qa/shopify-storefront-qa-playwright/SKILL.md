@@ -24,9 +24,10 @@ shopify theme dev --store <store>     # serves the working tree at http://127.0.
 
 Pages that render per-user state (assessment/result pages and similar) need a **synthetic ID** in the URL, e.g. `/pages/<result-page>?id=<synthetic-id>`. Without one the page has nothing to render and any "it's broken" conclusion is meaningless.
 
-- **Look them up before hunting**: the repo documents known-good IDs (this team: `docs/testing-synthetic-ids.md`) mapped per page, cohort, and environment. Use the documented default for the page under test.
+- **The synthetic ID and the caseId are two different UUIDs — never conflate them.** The synthetic ID is only the lookup key in the URL; the page's JS uses it to fetch the user's result from the backend API, and the **caseId arrives in that API response** (e.g. `User_Analysis.case_id`). Cohort/A-B gating keys off the *caseId* (usually its first hex character) — the synthetic ID's own characters tell you nothing about cohort.
+- **To learn a synthetic ID's cohort, observe the API call**: capture the result-fetch request in Playwright's network log and read the `case_id` from the response, or read `localStorage.getItem('caseId')` after load. Re-verify instead of trusting a stale mapping — an ID's underlying data can change.
+- **Look them up before hunting**: the repo documents known-good IDs (this team: `docs/testing-synthetic-ids.md`) mapped per page, resolved case_id prefix, cohort, and environment. Use the documented default for the page under test.
 - IDs are **environment-specific** (PROD vs DEV API): an ID minted against one API 400s on the other. If a page errors with a synthetic ID, check the file's `ENV`/API config against the ID's environment before debugging the page.
-- Cohort routing can key off the *resolved* case id (often just its first hex character), not the synthetic ID itself — when a test targets a specific cohort/variant, verify which variant actually rendered (e.g. `localStorage.getItem('caseId')` or the API response) instead of assuming.
 - When you derive a new working ID during a session, **add it to the repo's synthetic-ID doc** (page, resolved case-id prefix, cohort, DEV/PROD) so the next run doesn't re-derive it. Never record names/emails/phones from API responses — IDs and cohort metadata only.
 - Needed ID doesn't exist and can't be derived → that's a blocker to raise (`blocked_reason`), not a license to skip the page.
 
