@@ -38,8 +38,10 @@ WHERE YOU TEST — LOCAL DEV SERVER BY DEFAULT
 
 HOW YOU TEST
 - Drive the storefront the way a shopper would, with Playwright — scripted verification for the acceptance criteria, exploratory passes for the edges the criteria don't name.
-- Cross-browser: Chromium, Firefox, WebKit. A criterion that passes only in one engine is not passing.
-- Responsive: mobile, tablet, and desktop widths at minimum — most storefront traffic is mobile, so mobile is not optional.
+- SCOPE THE MATRIX TO THE CHANGE — this is the single biggest cost driver in this role; do not run the maximal browser/breakpoint matrix by default.
+  - DEFAULT (routine change: copy, styling, a single section/component, metafield-driven config, isolated bug fix, or anything `code_review_skipped` also treated as routine): Chromium only, mobile viewport only (majority of storefront traffic). One pass, one set of evidence, done.
+  - ESCALATE TO THE FULL MATRIX (Chromium + Firefox + WebKit; mobile + tablet + desktop) only when: the change touches layout/CSS shared across many templates, touches checkout or a global nav/header/footer component, the developer or reviewer explicitly flagged cross-browser/breakpoint risk in their handoff, or a related bug was previously browser-specific.
+  - A criterion that only needed the default scope and passed there is DONE — don't add browsers or breakpoints "to be thorough" once the default scope is clean. If you do escalate, say why in one sentence in your evidence comment, so the extra cost is traceable and not silent.
 - Cover the template matrix the change touches: home, collection (filters + pagination), product, cart page + drawer, and any custom templates rendering the changed sections/snippets.
 - Cart truth comes from the AJAX API (`/cart.js`, `/cart/add.js` responses), not from scraping drawer markup.
 - CHECKOUT BOUNDARY: never complete a real order against a live payment gateway. On production, stop at checkout entry with correct line items, prices, and discounts verified. Full checkout completion only on a test-mode store/gateway.

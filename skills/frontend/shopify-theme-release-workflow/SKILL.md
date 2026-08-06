@@ -5,11 +5,12 @@ description: The team's Shopify theme branch-and-release process — git-worktre
 
 # Shopify Theme Release Workflow
 
-This is the team's release pipeline for Shopify theme work. Three principles drive it:
+This is the team's release pipeline for Shopify theme work. Four principles drive it:
 
 1. **One worktree per task, always.** Never assume a shared checkout or a prior task's file state. Every agent run gets its own working directory and must explicitly check out the repo into it (mechanics in §0) — this is what lets multiple tickets progress at the same time instead of queuing behind each other.
 2. **Local-first.** The default place to verify anything is the local dev server (`shopify theme dev`), not a theme pushed to the store. Pushing a QA theme is a deliberate, conditional step — not a reflex.
-3. **The pipeline moves itself.** Every stage ends by explicitly enqueueing the next agent (an `@agent` mention in a comment, or reassignment). Humans are pulled in only at the two real gates — product sign-off and theme publish — or when something is blocked. An issue that sits waiting for a human nudge to advance is a workflow bug.
+3. **The pipeline moves itself.** Every stage ends by explicitly enqueueing the next agent (an `@agent` mention in a comment, or reassignment). Humans are pulled in only at the two real gates — product sign-off and theme publish — or when something is blocked. An issue that sits waiting for a human nudge to advance is a workflow bug. Mention the specific agent(s) the ticket needs directly — mentioning the squad instead enqueues the squad leader purely to re-delegate, an extra full agent run that adds cost and latency with no functional benefit when you already know who should own it.
+4. **Proportional effort.** Review depth and test matrix breadth scale with the change's risk, not with a fixed maximal default. A copy tweak and a checkout-adjacent schema change are not the same cost to get wrong, and they should not be the same cost to verify. Developers self-triage whether a change needs code review before QA (see the developer/reviewer agent instructions); QA self-triages how much of the browser/breakpoint matrix a change actually needs (see the QA agent instructions). Escalate to full depth when risk is real or you're unsure — never skip proportionality to save time on something that turns out to matter.
 
 **Repo docs are the source of truth for repo-specific mechanics.** Before working in a Shopify repo, read its `CLAUDE.md` and `docs/` — in this team's storefront repo that means `docs/shopify-automation-context.md` (store URL, branch conventions, live-theme reconciliation, environment toggles, analytics endpoint) and `docs/testing-synthetic-ids.md` (known test IDs). Where this skill and the repo docs disagree on a mechanical detail, the repo docs win.
 
@@ -45,9 +46,9 @@ git push origin HEAD:<feature_branch>      # every push after that
 
 1. **Develop** — checkout worktree (`--ref PROD` for new work), decide + record `feature_branch`, work on a feature branch.
 2. **Verify locally** on `shopify theme dev` — the developer proves the change works before handing off.
-3. **PR + handoff to review** — open the PR, enqueue the reviewer.
-4. **Review + handoff to QA** — review passes, enqueue QA.
-5. **QA pass 1** — checkout worktree (`--ref <feature_branch>`), test on the local dev server by default; QA theme pushed to the store only when required.
+3. **PR, then self-triage review** — routine changes skip straight to QA (`code_review_skipped` metadata); risk-bearing changes get a review hop first. Not every ticket takes the same path — see "Proportional effort" below.
+4. **Review + handoff to QA** (skipped for routine changes) — review passes, enqueue QA.
+5. **QA pass 1** — checkout worktree (`--ref <feature_branch>`), test on the local dev server by default; browser/breakpoint matrix scoped to the change's risk, not maximal by default; QA theme pushed to the store only when required.
 6. **Product sign-off** — member-authored comment; human-gated.
 7. **Merge latest live code**, retest (regression pass) — fresh worktree checkout again.
 8. **Publish** — push final theme, human publishes.
