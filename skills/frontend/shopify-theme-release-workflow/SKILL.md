@@ -1,36 +1,66 @@
 ---
 name: shopify-theme-release-workflow
-description: The team's Shopify theme branch-and-release process — feature branches off PROD, local-first verification on `shopify theme dev`, explicit agent handoffs (dev → review → QA), conditional QA-theme push named <INITIALS>[<feature>], product sign-off, live-code merge + regression retest, human-gated theme publish, and PROD branch merge. Use when developing, QAing, reviewing, or releasing any Shopify theme change.
+description: The team's Shopify theme branch-and-release process — git-worktree-per-task checkout so multiple tickets run concurrently, feature branches off PROD, local-first verification on `shopify theme dev`, explicit agent handoffs (dev → review → QA), conditional QA-theme push named <INITIALS>[<feature>], product sign-off, live-code merge + regression retest, human-gated theme publish, and PROD branch merge. Use when developing, QAing, reviewing, or releasing any Shopify theme change.
 ---
 
 # Shopify Theme Release Workflow
 
-This is the team's release pipeline for Shopify theme work. Two principles drive it:
+This is the team's release pipeline for Shopify theme work. Three principles drive it:
 
-1. **Local-first.** The default place to verify anything is the local dev server (`shopify theme dev`), not a theme pushed to the store. Pushing a QA theme is a deliberate, conditional step — not a reflex.
-2. **The pipeline moves itself.** Every stage ends by explicitly enqueueing the next agent (an `@agent` mention in a comment, or reassignment). Humans are pulled in only at the two real gates — product sign-off and theme publish — or when something is blocked. An issue that sits waiting for a human nudge to advance is a workflow bug.
+1. **One worktree per task, always.** Never assume a shared checkout or a prior task's file state. Every agent run gets its own working directory and must explicitly check out the repo into it (mechanics in §0) — this is what lets multiple tickets progress at the same time instead of queuing behind each other.
+2. **Local-first.** The default place to verify anything is the local dev server (`shopify theme dev`), not a theme pushed to the store. Pushing a QA theme is a deliberate, conditional step — not a reflex.
+3. **The pipeline moves itself.** Every stage ends by explicitly enqueueing the next agent (an `@agent` mention in a comment, or reassignment). Humans are pulled in only at the two real gates — product sign-off and theme publish — or when something is blocked. An issue that sits waiting for a human nudge to advance is a workflow bug.
 
 **Repo docs are the source of truth for repo-specific mechanics.** Before working in a Shopify repo, read its `CLAUDE.md` and `docs/` — in this team's storefront repo that means `docs/shopify-automation-context.md` (store URL, branch conventions, live-theme reconciliation, environment toggles, analytics endpoint) and `docs/testing-synthetic-ids.md` (known test IDs). Where this skill and the repo docs disagree on a mechanical detail, the repo docs win.
 
+## 0. Git worktree per task — how every agent gets the code
+
+Multica gives every task its own working directory (`<task>/workdir/`), but it does **not** automatically put the repo there — you check it out yourself, every single time you run, with **`multica repo checkout <repo-url> --ref <ref>`**. Never assume a checkout already exists, never reuse a path from a previous task, and never touch the legacy shared clone at `/Users/shivrajkumar/projects/traya-shopify-web` — that path is gone from this project's config specifically so tasks stop serializing behind it.
+
+```bash
+multica repo checkout https://github.com/trayalabs1/traya-shopify-web --ref <ref>
+# → creates a fresh worktree at <task-workdir>/traya-shopify-web on a disposable local
+#   branch (agent/<agent-name>/<task-id>), with history/content identical to <ref>'s tip.
+cd <task-workdir>/traya-shopify-web
+```
+
+**What `--ref` should be — this is the one decision that matters:**
+- **No `feature_branch` metadata on the issue yet** (first pickup of new work) → `--ref PROD`.
+- **`feature_branch` metadata already set** (any later pickup: a retry, review needing to run something, QA, another round of dev changes) → `--ref <that value>`. This resumes from the real branch's current tip — commits from earlier tasks are already there.
+
+**The local branch name is disposable and never matters.** Every checkout gets a fresh `agent/<agent>/<task-id>` branch — that's normal, not a mistake, and it changes on every single run including retries of the same issue. What's stable is the **remote branch**, and that identity lives in the `feature_branch` metadata key, not in any local branch name. Never `git push` bare (it would try to push the disposable name) — always push with an explicit refspec:
+
+```bash
+git push -u origin HEAD:<feature_branch>   # first push — creates the remote branch
+git push origin HEAD:<feature_branch>      # every push after that
+```
+
+**Whoever sets `feature_branch` decides the name once** (step 1 below) — every other agent that ever touches the issue reads it, never invents its own name.
+
+**No manual cleanup.** Don't `git worktree remove` anything — Multica's daemon garbage-collects per-task directories on its own schedule. Deleting a task's workdir yourself while another concurrent task might reference it is not necessary and not your job.
+
+**Ports are still shared, even though directories aren't.** Worktree isolation does not give you port isolation — two concurrent `shopify theme dev` runs on the same machine can still collide on 9292. Try the default; on `EADDRINUSE`, increment (9293, 9294, …) until one binds, and say which port you ended up on in your local-verification comment.
+
 ## Pipeline at a glance
 
-1. **Develop** on a feature branch cut from the PROD (live) branch.
+1. **Develop** — checkout worktree (`--ref PROD` for new work), decide + record `feature_branch`, work on a feature branch.
 2. **Verify locally** on `shopify theme dev` — the developer proves the change works before handing off.
 3. **PR + handoff to review** — open the PR, enqueue the reviewer.
 4. **Review + handoff to QA** — review passes, enqueue QA.
-5. **QA pass 1** — on the local dev server by default; QA theme pushed to the store only when required.
+5. **QA pass 1** — checkout worktree (`--ref <feature_branch>`), test on the local dev server by default; QA theme pushed to the store only when required.
 6. **Product sign-off** — member-authored comment; human-gated.
-7. **Merge latest live code**, retest (regression pass).
+7. **Merge latest live code**, retest (regression pass) — fresh worktree checkout again.
 8. **Publish** — push final theme, human publishes.
 9. **Merge the PR to PROD**, clean up.
 
 ## 1. Feature branch
 
-- Branch from the PROD (live) branch, one branch per issue, named descriptively for the change (see repo docs for the local convention). The PROD branch mirrors the currently published theme; nothing lands there except step 9.
+- First pickup of a new issue: checkout the worktree with `--ref PROD` (§0). Decide the feature branch name — descriptive, matching the local convention (see repo docs) — and **immediately set issue metadata `feature_branch=<name>`** before writing any code, so every later pickup (retries included) knows what to check out. One branch per issue. The PROD branch mirrors the currently published theme; nothing lands there except step 9.
+- Any later pickup of the same issue (a retry, a request-changes round, anything): checkout with `--ref <feature_branch metadata>`, never `--ref PROD` again once that key exists.
 
 ## 2. Local verification — the default surface
 
-- Run the local dev server: `shopify theme dev --store <store>` → `http://127.0.0.1:9292`. It renders your working tree against the store's real data with hot reload. Restart it if it goes stale (`EADDRINUSE`/401 → kill and relaunch).
+- Run the local dev server from inside your checked-out worktree: `shopify theme dev --store <store>` → `http://127.0.0.1:<port>` (see §0 on port collisions with concurrent tickets). It renders your working tree against the store's real data with hot reload. Restart it if it goes stale (`EADDRINUSE`/401 → kill and relaunch).
 - Drive it with Playwright for anything behavioral; screenshot + computed-style assertions for layout; network capture for analytics events.
 - **Synthetic IDs:** pages that render user-specific state (result pages etc.) need a synthetic ID in the URL (e.g. `?id=<synthetic-id>`). Look them up in the repo's synthetic-ID doc (`docs/testing-synthetic-ids.md`) before hunting for one — and when you derive a new working ID, add it back to that doc with its cohort/environment notes. Synthetic IDs are environment-specific (DEV vs PROD API) — a mismatch looks like a page error but isn't one.
 - **ENV toggle trap:** if a file's `ENV`/config was flipped to the DEV API for testing, it MUST be flipped back before any commit or theme push. A stray `ENV = 'DEV'` in a diff is a blocking finding.
@@ -46,7 +76,7 @@ This is the team's release pipeline for Shopify theme work. Two principles drive
 
 ## 5. QA pass 1 — local by default, QA theme when required
 
-- **Default:** QA checks out the PR branch and tests on its own `shopify theme dev` server, with Playwright, using synthetic IDs from the repo doc. This covers the large majority of changes.
+- **Default:** QA checks out its own worktree (`--ref <feature_branch metadata>`, §0 — never the developer's worktree, which no longer exists once that task ended) and tests on its own `shopify theme dev` server, with Playwright, using synthetic IDs from the repo doc. This covers the large majority of changes.
 - **Push a QA theme to the store only when the change actually requires the store**, e.g.: new sections/settings that need admin-side content entry by someone else, app-block/app integrations, checkout-adjacent behavior, cross-device/shareable testing, or product explicitly asks to click through a preview. That's the exception, driven by what's new in the change — not the routine path.
 - When a QA theme IS pushed, the naming convention applies — **developer initials + feature name in brackets**: `<INITIALS>[<feature_name>]`, e.g. `SK[feature_female_result_thinning_moneyback]`; first push `--unpublished`, later pushes to the same theme ID; record `theme_name`, `theme_id`, `preview_url` as issue metadata. Mind the store's theme cap — never delete someone else's theme without confirmation.
 - QA posts per-criterion evidence, sets `qa_verified=true` when clean, and **hands off**: on pass, comment mentioning the product member for sign-off (person mention — a notification, not an agent run) with the evidence summary and, if a QA theme exists, the preview link; on fail, move the issue to `Todo` and **@-mention the developer** with the failures.
@@ -59,8 +89,9 @@ This is the team's release pipeline for Shopify theme work. Two principles drive
 
 ## 7. Merge latest live code + regression retest
 
-- Merge the latest PROD branch into the feature branch. Conflict hotspots: `config/settings_data.json`, `templates/*.json`, locale files — the live side usually wins unless the feature intentionally changed them.
+- Fresh worktree checkout (`--ref <feature_branch metadata>`, §0) — this is a new task, not a continuation of any earlier one. Merge the latest PROD branch into the feature branch inside it. Conflict hotspots: `config/settings_data.json`, `templates/*.json`, locale files — the live side usually wins unless the feature intentionally changed them.
 - **Settings-drift check:** merchants edit the live theme in the admin and those edits bypass git. Pull the live theme's current JSON (`shopify theme pull --live --only config/settings_data.json --only 'templates/*.json' --only 'sections/*.json'`) or follow the repo's live-reconciliation procedure before merging.
+- Push the merge commit with the explicit refspec (`git push origin HEAD:<feature_branch>`, §0).
 - Retest after the merge — locally on `theme dev` by default; also re-push to the QA theme if one exists. A conflict-free merge can still break JSON template/settings rendering; the retest is not optional. Set `live_merged=true` + fresh verification evidence. The retest is a QA handoff like step 5 (mention the QA agent).
 
 ## 8. Publish — human-only
@@ -81,4 +112,4 @@ This is the team's release pipeline for Shopify theme work. Two principles drive
 
 ## Metadata keys used
 
-`theme_name`, `theme_id`, `preview_url`, `pr_url`, `qa_verified`, `product_signoff`, `live_merged`, `blocked_reason`.
+`feature_branch` (§0 — the remote branch name; set once by whoever first picks up the issue, read by every later pickup), `theme_name`, `theme_id`, `preview_url`, `pr_url`, `qa_verified`, `product_signoff`, `live_merged`, `blocked_reason`.
