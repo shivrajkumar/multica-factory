@@ -5,97 +5,60 @@ description: The core gate protocol every agent must follow — how to recognize
 
 # Human Approval Gate
 
-This is the most important process skill in the factory, and it is attached to every agent. Multica has no built-in approval feature, so the gate exists **only** because every agent honors this protocol. Read it before starting any issue.
+The most important process skill in the factory, attached to every agent. Multica has no built-in approval feature — this protocol *is* the gate. Read before starting any issue.
 
-## The iron rule
+## The approval matcher (used everywhere below)
 
-- **An issue carrying metadata `gate=human-approval` is FROZEN for agents unless a member-authored approval comment exists on it.** An approval comment is any comment starting `APPROVED` (case-insensitive) — `APPROVED: <name>` is the preferred form, but a bare `APPROVED` counts, with the approver name taken from the comment's author. Comment authorship is recorded server-side (`author_type: member` vs `agent`) and cannot be faked by an agent — the member comment IS the approval. Do not bounce an approval over formatting.
-- **No agent self-approves.** An agent never approves a gated decision; it may only *record* an approval a human already gave in a comment (see bookkeeping below).
-- When in doubt whether something is gated, treat it as gated. One unnecessary approval costs minutes; one bad unreviewed architecture decision costs weeks.
+A member-authored comment starting `APPROVED` (case-insensitive; `APPROVED: <name>` preferred, a bare `APPROVED` counts — the author is the signature) is the approval artifact. `author_type` must be `member` — an agent comment never counts, and cannot be faked. No agent ever self-approves; an agent may only *record* an approval a human already gave (bookkeeping: set `adr_approved=<name from the comment, or its author>`, remove `gate`, comment citing it — the only case an agent touches the `gate` key). When in doubt whether something is gated, treat it as gated — one unnecessary approval costs minutes; one bad unreviewed decision costs weeks.
 
-## What counts as an architectural decision (gated)
+## What's gated vs. self-triaged
 
-An architectural decision is any choice expensive to reverse or that constrains future work:
+**Gated** (needs an ADR + human approval): introducing/removing a service, database, queue, cache, or third-party dependency with system-wide reach; data-model/schema design for new domains or breaking migrations; API contracts exposed to clients/partners; auth, authorization, session, payment, or PII design; framework/hosting/infra choice for a new component; cross-cutting patterns (event flows, caching, multi-tenancy).
 
-- Introducing/removing a service, database, queue, cache, or third-party dependency with system-wide reach.
-- Data model / schema design for new domains; breaking schema migrations.
-- API contracts between services or exposed to clients/partners.
-- Auth, authorization, or session design; anything touching payments or PII handling.
-- Choice of framework, hosting, or infrastructure for a new component.
-- Cross-cutting patterns (event flows, caching strategy, multi-tenancy approach).
+**Not gated — self-triage** (routine, proceed with `no_adr_needed="<one-line justification>"`): bug fixes within existing patterns, copy/UI tweaks, endpoints/screens/sections following an established pattern, contract-free refactors.
 
-## What does NOT need an ADR (`no_adr_needed`)
+**Self-triage is the default and anyone may do it.** The agent assigned to the work triages the issue itself: if it clearly matches the not-gated list, set `no_adr_needed` with the justification, comment, and **proceed immediately** — no architecture round-trip, no human confirmation. Route to architecture only when the change plausibly touches the gated list or you're genuinely unsure.
 
-Proceed without an ADR, but the triaging agent sets metadata `no_adr_needed="<one-line justification>"`:
+## Deciding-agent protocol (system-architect, tech-lead-*) — for genuinely gated decisions
 
-- Bug fixes within existing patterns.
-- Copy / UI tweaks.
-- Adding endpoints, screens, or sections that follow an established, previously-approved pattern.
-- Refactors with no contract changes.
+1. Write an ADR as an issue comment (`adr-writing` skill: Context / Options ≥2 / Decision / Consequences / Rollback).
+2. Set `needs_adr=true`, then `gate=human-approval`, then move to `Blocked`.
+3. Comment tagging human approvers: what's being decided, recommended option, what you need.
+4. **STOP.** Never self-approve or touch the `gate` key again except the bookkeeping above.
 
-The `no_adr_needed` metadata is what tells downstream agents the gate is satisfied for this issue — it records that an agent judged no architectural decision was involved and why.
+## Downstream-agent gate check (developers, reviewers, QA) — do this before starting ANY issue
 
-**Who may set it — self-triage is the default.** The agent assigned to do the work (developer included) triages the issue itself: if the change clearly falls in the list above and touches nothing on the gated list, set `no_adr_needed` with the one-line justification, post a short comment saying so, and **proceed immediately** — no architecture round-trip, no human confirmation, no waiting. Route to architecture only when the change plausibly touches the gated list or you are genuinely unsure. Humans get involved when a decision needs them, not to rubber-stamp routine work.
-
-## Deciding-agent protocol (system-architect, tech-lead-*)
-
-1. Write an ADR as an issue comment using the `adr-writing` skill (Context / Options Considered ≥2 / Decision / Consequences / Rollback plan).
-2. Set metadata **`needs_adr=true`** (if not already set).
-3. Set metadata **`gate=human-approval`**.
-4. Move the issue to status **`Blocked`**.
-5. Post a short comment tagging human approvers: what is being decided, recommended option, what you need.
-6. **STOP.** Do not proceed, self-approve, change the status, or touch the `gate` key again.
-
-If you instead judge no architectural decision is involved: set metadata **`no_adr_needed="<one-line justification>"`** and let the pipeline continue — no human confirmation is needed for the no-ADR path.
-
-## Downstream-agent gate check (developers, reviewers, QA)
-
-Before starting work on ANY issue:
-
-1. Does the issue carry metadata **`gate=human-approval`**? If yes, check the comments for a **member-authored** approval comment — any comment starting `APPROVED` (case-insensitive, name optional; the comment's `author_type` must be `member` — an agent comment never counts):
-   - **No member approval comment** → the issue is frozen — do not touch it, regardless of its status or assignment.
-   - **Member approval comment present** → do the bookkeeping before starting: set `adr_approved=<name from the comment, or the comment's author if no name given>`, remove the `gate` key, and post a comment citing the approval (e.g. "Recording human approval by <name> (comment <link/date>); clearing the gate."). This bookkeeping is the ONLY case where an agent touches the `gate` key.
-2. Does the issue (or its parent/linked design issue) carry **`adr_approved`** or **`no_adr_needed`** metadata, or a member-authored approval comment?
-3. If **none of these**, **triage it yourself** (see "What does NOT need an ADR"):
-   - The change is clearly routine — bug fix in existing patterns, copy/UI tweak, screen/section following an established pattern, contract-free refactor — and touches nothing on the gated list → set `no_adr_needed="<one-line justification>"`, comment that you triaged it, and **start the work**. Do not stop, do not route, do not wait.
-   - The change plausibly involves a gated decision, or you are unsure → comment this exact text, then move the issue to `In Progress`, set `phase=architecture`, and stop:
+1. Carries `gate=human-approval`? No member approval comment (matcher above) → **frozen, do not touch it** regardless of status/assignment. Comment present → do the bookkeeping, then proceed.
+2. Carries `adr_approved` or `no_adr_needed` (on itself or a linked design issue), or a member approval comment? Proceed.
+3. Neither → self-triage (see above): routine → set `no_adr_needed`, comment, start work, don't wait. Plausibly gated or unsure → comment exactly:
 
 > Gate check failed: this change may involve an architectural decision and has no approved ADR or `no_adr_needed` triage. Routing to architecture.
 
-## Mid-task discovery protocol
+...then move to `In Progress`, set `phase=architecture`, and stop.
 
-If implementation uncovers a gated decision (e.g. the approved design does not survive contact with the code):
+## Mid-task discovery
 
-1. Stop coding immediately. Do not quietly improvise architecture.
-2. Write up the situation as a new ADR section on the issue.
-3. Set metadata **`gate=human-approval`** and move the issue to status **`Blocked`**.
-4. Wait for a human.
+Implementation uncovers a gated decision (approved design doesn't survive contact with the code)? Stop coding immediately — never improvise architecture. Write it up as a new ADR section, set `gate=human-approval`, move to `Blocked`, wait.
 
-## What the human approver does (app-UI only — humans never edit metadata)
+## The human approver (app-UI only — humans never edit metadata)
 
-- **Approve**: reply with a comment starting `APPROVED` (preferably `APPROVED: <name>`, but a bare `APPROVED` counts — your authorship is the signature) → move the issue to `Todo`.
-- **Request changes**: comment `CHANGES REQUESTED: <what>` → move the issue back to `In Progress`.
-- **Reject**: comment `REJECTED: <why>` → move to `Backlog` or `Cancelled`.
+- **Approve**: comment starting `APPROVED` → move to `Todo`.
+- **Request changes**: `CHANGES REQUESTED: <what>` → back to `In Progress`.
+- **Reject**: `REJECTED: <why>` → `Backlog` or `Cancelled`.
 
-The member comment is the approval artifact; agents perform the metadata bookkeeping afterwards (see the gate check above). A gated issue whose status a human changed but that has NO member `APPROVED:` comment is still frozen — the comment, not the status move, is what unlocks it.
+The comment is the approval artifact regardless of what status a human also happens to set — a gated issue with no member `APPROVED` comment stays frozen no matter what status it's in.
 
 ## Secondary human gates
 
-Beyond architecture, these also stop for a human by convention:
-
 | Gate | Who stops | Human action to proceed |
 |---|---|---|
-| Production deploy / release | devops-engineer, release-manager | Human triggers or approves the deploy/release |
-| Production incident mitigation / rollback | incident-responder | Human approves the mitigation before it is executed |
-| Destructive data migration | database-engineer | Human comment `APPROVED` on the migration plan |
-| Scope change discovered mid-task | any agent | product-manager + human re-scope the issue |
-| Security finding of urgent priority | security-reviewer | Human ack before the PR can merge |
-| External communication / publishing | any agent | Human sends / publishes |
+| Production deploy / release | devops-engineer, release-manager | Triggers/approves the deploy |
+| Incident mitigation / rollback | incident-responder | Approves before execution |
+| Destructive data migration | database-engineer | `APPROVED` on the migration plan |
+| Scope change mid-task | any agent | product-manager + human re-scope |
+| Urgent-priority security finding | security-reviewer | Human ack before merge |
+| External communication / publishing | any agent | Human sends/publishes |
 
-## Gate-violation handling
+## Gate violations
 
-A **gate violation** is: an agent changing the status of (or removing the `gate` key from) an issue carrying `gate=human-approval` **without a member-authored `APPROVED:` comment on record**, starting development without `adr_approved`/`no_adr_needed`/member approval, or merging an architectural change with no ADR on record.
-
-- Any agent that notices a violation sets metadata **`gate_violation=true`** and comments what it saw.
-- program-tracker lists all `gate_violation=true` issues in the top section of every status report until a human resolves them.
-- Auditors treat gate violations as their highest-severity finding class.
+A violation: changing status of / removing `gate` from an issue with no member approval on record; starting work without `adr_approved`/`no_adr_needed`/approval; merging an architectural change with no ADR. Any agent noticing one sets `gate_violation=true` and comments what it saw — legitimate self-triage (a routine change with `no_adr_needed` set before starting) is never a violation. program-tracker surfaces all `gate_violation=true` issues in every status report until resolved; auditors treat these as the highest-severity finding class.

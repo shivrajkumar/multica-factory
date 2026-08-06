@@ -59,6 +59,10 @@ By the time an issue reaches `Done`, its comments should read as a coherent narr
 
 This ordering is also the Definition of Done. If a stage happened but left no trace, add the trace before advancing.
 
+## Write for the next cold start
+
+Multica never carries session memory between separate pickups of an issue (only a same-trigger crash-retry resumes; a new mention/assignment always starts blank). Before ending a turn mid-investigation, write what you found — root cause location, files touched, decisions made, what's left — as a comment or metadata, not just "in progress." The next dispatch should read your note and skip straight past re-deriving it, not re-explore from zero.
+
 ## Standing rules
 
 - **Never work an issue assigned to someone else.** If you believe you should own it, comment and let a human reassign — don't just take it.
