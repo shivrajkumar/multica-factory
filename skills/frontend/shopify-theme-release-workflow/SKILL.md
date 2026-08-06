@@ -42,6 +42,14 @@ git push origin HEAD:<feature_branch>      # every push after that
 
 **Ports are still shared, even though directories aren't.** Worktree isolation does not give you port isolation — two concurrent `shopify theme dev` runs on the same machine can still collide on 9292. Try the default; on `EADDRINUSE`, increment (9293, 9294, …) until one binds, and say which port you ended up on in your local-verification comment.
 
+**Build the code graph before exploring — every task, right after checkout.** Your fresh worktree has no graph yet (a brand-new directory every run, same as it has no running dev server yet). Immediately after `cd`-ing into it:
+
+```
+build_or_update_graph_tool(repo_root="<task-workdir>/traya-shopify-web", full_rebuild=true)
+```
+
+`full_rebuild=true` is not optional here — the tool's default incremental mode diffs against `HEAD~1` and, on a repo with no prior graph in this worktree, silently returns a near-empty graph (confirmed: 0 nodes) instead of erroring, which is worse than not having a graph at all because it looks like it worked. The full build itself is cheap and fast (a few seconds, pure local parsing, no LLM tokens) for this repo's size (~59 files). Once built, use `query_graph_tool` (`file_summary`, `callers_of`, `callees_of`, `imports_of`, `tests_for`), `semantic_search_nodes_tool`, and `get_review_context_tool`/`get_impact_radius_tool` to explore the codebase — a `file_summary` on a 2000+ line asset file returns its function list directly, instead of reading the whole file to find out what's in it. Fall back to `Read`/`Grep` only for what the graph doesn't cover (Liquid template bodies, JSON config content, anything the graph call didn't return). This is a token-cost fix, not a nice-to-have: exploring by reading full files repeatedly is a measured driver of the excessive per-task token spend this pipeline has had.
+
 ## Pipeline at a glance
 
 1. **Develop** — checkout worktree (`--ref PROD` for new work), decide + record `feature_branch`, work on a feature branch.
