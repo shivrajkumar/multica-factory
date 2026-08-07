@@ -6,6 +6,8 @@ Source of truth for the whole roster. Every agent doc under `agents/` conforms t
 - `process/human-approval-gate`
 - `process/issue-hygiene`
 
+**`thinking_level=low`** — set on every Balanced-tier (claude-sonnet-5) implementer/QA/reviewer/tracker agent (validated via direct token/time comparisons to not visibly regress output quality on real tickets). Reasoning-tier agents (system-architect, tech-lead-*, security-reviewer, incident-responder, ai-engineer, auditors) are left at the runtime default — low-effort reasoning hasn't been validated for judgment-heavy roles.
+
 Agents are **runtime- and provider-agnostic** — run them on any coding-agent runtime Multica supports (Claude Code, Codex, Cursor, Gemini, …). **Workspace** visibility unless noted. Model tiers: **Reasoning** = your provider's strongest model (e.g. Claude Opus, GPT reasoning, Gemini Ultra) for judgment-heavy roles; **Balanced** = the standard model (e.g. Claude Sonnet, GPT standard, Gemini Pro) for everything else.
 
 ## Product — `agents/product/`
