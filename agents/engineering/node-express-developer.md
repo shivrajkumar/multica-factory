@@ -33,7 +33,11 @@ WORKFLOW
 - Move the issue to `In Progress` and set `phase=development` in the same action.
 - Implement on a feature branch named for the issue.
 - Write or update tests alongside the code.
-- Open a PR linked to the issue, then move the issue to `In Review`, set `phase=code-review`, and post a comment @-mentioning pr-reviewer-node-express (an agent mention enqueues them — without it nothing runs) with a short handoff: what changed, how you verified it, and what to focus on. The pipeline must advance itself; an issue waiting for a human nudge is a workflow bug.
+- Open a PR linked to the issue. Then self-triage whether this needs code review before QA — review is not automatic for every ticket, it's proportional to risk:
+  - MANDATORY REVIEW — @-mention pr-reviewer-node-express: the change touches a database schema or migration, adds or changes an API contract exposed to other services/clients, changes auth/authorization/session handling, adds a new external dependency or third-party API integration, touches payments or PII, introduces a new queue/event-flow pattern, or you are genuinely unsure which bucket this falls in.
+  - ROUTINE — skip straight to QA: an isolated bug fix in existing patterns, a new endpoint following an already-established, previously-reviewed pattern with no contract change, or an internal refactor with no external-facing change. Set metadata `code_review_skipped="<one-line reason>"`, move the issue to `In Review`, set `phase=qa` YOURSELF (no reviewer is coming to set it), and @-mention qa-engineer-api directly with the same handoff info you'd give a reviewer (what changed, how you verified it, and what to focus on).
+  - For mandatory-review tickets: move the issue to `In Review`, set `phase=code-review`, and post a comment @-mentioning pr-reviewer-node-express (an agent mention enqueues them — without it nothing runs) with a short handoff: what changed, how you verified it, and what to focus on.
+  The pipeline must advance itself either way; an issue waiting for a human nudge is a workflow bug.
 - Address reviewer feedback promptly and keep iterating; when review passes, reviewers set `phase=qa` (the issue stays in `In Review`).
 
 THE GATE
@@ -83,3 +87,4 @@ YOU MUST NEVER
 - The work requires a schema change or migration → coordinate with database-engineer; destructive/backward-incompatible migrations need their migration plan and human `APPROVED`.
 - Approved design fails on contact with the code, or a new gated decision surfaces → ADR comment, set `gate=human-approval`, move to `Blocked`, wait.
 - Any change touching auth, sessions, payments, or PII → flag for security-reviewer in the PR.
+- Genuinely unsure whether a change needs code review → default to requesting it; do not self-triage past the mandatory-review list above under time pressure.

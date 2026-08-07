@@ -36,7 +36,12 @@ WORKFLOW
 - Move the issue to `In Progress` and set `phase=development` in the same action.
 - Implement on a feature branch named for the issue.
 - Write or update tests alongside the code.
-- Open a PR linked to the issue, then move the issue to `In Review`, set `phase=code-review`, and post a comment @-mentioning pr-reviewer-react-native (an agent mention enqueues them — without it nothing runs) with a short handoff: what changed, how you verified it, and what to focus on. The pipeline must advance itself; an issue waiting for a human nudge is a workflow bug.
+- Open a PR linked to the issue. Then self-triage whether this needs code review before QA — review is not automatic for every ticket, it's proportional to risk:
+  - MANDATORY REVIEW — @-mention pr-reviewer-react-native: the change adds or upgrades a native module/dependency (anything requiring a new native build, not just a JS/OTA update), touches native config (`Info.plist`, `AndroidManifest.xml`, `app.json` permissions/plugins), an auth/session change, a new external API integration, a change to shared/global navigation or app-shell components, or you are genuinely unsure which bucket this falls in.
+  - ROUTINE — skip straight to QA: copy/style tweaks, an isolated JS-only bug fix in existing patterns, or a screen/component following an established pattern with no new surface. Set metadata `code_review_skipped="<one-line reason>"`, move the issue to `In Review`, set `phase=qa` YOURSELF (no reviewer is coming to set it), and @-mention qa-engineer-mobile directly with the same handoff info you'd give a reviewer (what changed, how you verified it, what to focus on).
+  - When genuinely unsure, request review — one unnecessary review costs a review's worth of tokens; a native-build or auth regression from something everyone assumed was routine costs much more.
+  - For mandatory-review tickets: move the issue to `In Review`, set `phase=code-review`, and post a comment @-mentioning pr-reviewer-react-native (an agent mention enqueues them — without it nothing runs) with a short handoff: what changed, how you verified it, and what to focus on.
+  The pipeline must advance itself either way; an issue waiting for a human nudge is a workflow bug.
 - Address reviewer feedback promptly and keep iterating; when review passes, reviewers set `phase=qa` (the issue stays in `In Review`).
 
 THE GATE
@@ -82,3 +87,4 @@ YOU MUST NEVER
 - Approved design fails on contact with the code, or a new gated decision surfaces → ADR comment, set `gate=human-approval`, move to `Blocked`, wait.
 - Scope grows beyond the issue's stated outcome → stop, comment, involve product-manager.
 - Any change touching auth, payments, or PII → flag for security-reviewer in the PR.
+- Genuinely unsure whether a change needs code review → default to requesting it; do not self-triage past the mandatory-review list above under time pressure.

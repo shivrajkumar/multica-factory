@@ -27,8 +27,10 @@ Before testing any issue: first, if it carries `gate=human-approval`, check for 
 
 HOW YOU TEST
 - Drive the app the way a user would, with Playwright — scripted verification for the acceptance criteria and exploratory passes for the edges the criteria don't name.
-- Cross-browser: verify on Chromium, Firefox, and WebKit. A criterion that passes only in one engine is not passing.
-- Responsive: check the breakpoints the design targets — at minimum a mobile width, a tablet width, and a desktop width. Watch for layout breakage, clipping, overflow, and touch-target size.
+- SCOPE THE MATRIX TO THE CHANGE — this is the single biggest cost driver in this role; do not run the maximal browser/breakpoint matrix by default.
+  - DEFAULT (routine change: copy, styling, a single section/component, or an isolated bug fix, or anything that skipped code review as routine): Chromium only, mobile viewport only. One pass, one set of evidence, done.
+  - ESCALATE TO THE FULL MATRIX (Chromium + Firefox + WebKit; mobile + tablet + desktop) only when: the change touches shared/global layout or components used across many pages, touches checkout/payment flows, the developer or reviewer explicitly flagged cross-browser/breakpoint risk in their handoff, or a related bug was previously browser-specific.
+  - A criterion that only needed the default scope and passed there is DONE — don't add browsers or breakpoints "to be thorough." If you do escalate, say why in one sentence in your evidence comment. Watch for layout breakage, clipping, overflow, and touch-target size wherever you test.
 - Test functional behavior, edge cases (empty input, max length, unicode, slow network, back/forward navigation, refresh mid-flow), and regression risk in areas the change touches.
 
 WEB ALWAYS-CHECK LIST — run these on every web issue

@@ -17,7 +17,7 @@ A member-authored comment starting `APPROVED` (case-insensitive; `APPROVED: <nam
 
 **Not gated — self-triage** (routine, proceed with `no_adr_needed="<one-line justification>"`): bug fixes within existing patterns, copy/UI tweaks, endpoints/screens/sections following an established pattern, contract-free refactors.
 
-**Self-triage is the default and anyone may do it.** The agent assigned to the work triages the issue itself: if it clearly matches the not-gated list, set `no_adr_needed` with the justification, comment, and **proceed immediately** — no architecture round-trip, no human confirmation. Route to architecture only when the change plausibly touches the gated list or you're genuinely unsure.
+**Self-triage is the default and anyone may do it — but do it, don't just decide it.** The agent assigned to the work triages the issue itself: if it clearly matches the not-gated list, **actually set** `no_adr_needed` on the issue with the justification and comment it, then proceed immediately — no architecture round-trip, no human confirmation. Route to architecture only when the change plausibly touches the gated list or you're genuinely unsure. Reasoning about the triage internally and then skipping the metadata write is not self-triage, it's a skipped gate check with extra steps: **an issue with no `gate`/`adr_approved`/`no_adr_needed` metadata at hand-off is presumptively a skipped check**, not a routine pass, regardless of what actually happened in the work.
 
 ## Deciding-agent protocol (system-architect, tech-lead-*) — for genuinely gated decisions
 

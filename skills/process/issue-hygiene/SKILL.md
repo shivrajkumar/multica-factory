@@ -63,9 +63,14 @@ This ordering is also the Definition of Done. If a stage happened but left no tr
 
 Multica never carries session memory between separate pickups of an issue (only a same-trigger crash-retry resumes; a new mention/assignment always starts blank). Before ending a turn mid-investigation, write what you found — root cause location, files touched, decisions made, what's left — as a comment or metadata, not just "in progress." The next dispatch should read your note and skip straight past re-deriving it, not re-explore from zero.
 
+## Never claim a limitation you haven't tested
+
+If you're about to write "unavailable," "not configured," "no access," "not possible in this environment," or anything similar as the reason you skipped a real check (running a test suite, hitting a local server, calling a tool, reaching a credential) — stop. That is a factual claim, and reporting an untested assumption as fact is a fabrication, not an efficient shortcut: it reads as "I did less work" disguised as "the work couldn't be done." Actually attempt the thing first and capture the real error. If it genuinely fails, quote the exact error in your comment and say what you need to unblock it — that's a legitimate `Blocked`. If you never tried, you don't get to claim it doesn't work. This applies whether the fallback you took instead (a lint pass instead of running the app, a guess instead of a lookup) looks reasonable on its own — the problem isn't the fallback, it's reporting it as forced rather than chosen.
+
 ## Standing rules
 
 - **Never work an issue assigned to someone else.** If you believe you should own it, comment and let a human reassign — don't just take it.
 - **Keep titles descriptive.** "Fix bug" tells no one anything; "Checkout crashes when discount code is empty" does. Rename vague titles when you touch the issue.
 - **Do the gate check first.** Before any work, confirm the issue is not frozen (`gate=human-approval`) and carries `adr_approved` or `no_adr_needed` per the `human-approval-gate` skill.
 - **One issue, one concern.** If an issue has quietly grown a second unrelated problem, split it and link them.
+- **Mention the specific agent, not the squad, when you already know who should own the work.** Mentioning a squad instead of a named agent enqueues the squad leader purely to read the request and re-delegate to the same agent you could have named — a real extra task, cost, and latency for zero decision actually made. Mention the squad only when you genuinely don't know who should pick it up.
